@@ -253,7 +253,7 @@ export function Starlight({
 
 				<div className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3">
 					{/* Daily poem */}
-					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-md">
+					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-night backdrop-blur-md">
 						<p className="text-[11px] uppercase tracking-[0.28em] text-rose-200/80">今日情诗</p>
 						<div className="mt-5 min-h-24">
 							<AnimatePresence mode="wait">
@@ -287,7 +287,7 @@ export function Starlight({
 					</div>
 
 					{/* Tonight's moon + music box */}
-					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-md">
+					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-night backdrop-blur-md">
 						<p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-rose-200/80">
 							<MoonStar className="size-3.5" />
 							今晚的月亮
@@ -317,7 +317,7 @@ export function Starlight({
 					</div>
 
 					{/* Live countdown */}
-					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-md">
+					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-night backdrop-blur-md">
 						<Countdown anniversaries={anniversaries} />
 					</div>
 				</div>

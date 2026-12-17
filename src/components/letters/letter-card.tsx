@@ -13,7 +13,7 @@ export function LetterCard({
 }) {
 	return (
 		<article className="group relative overflow-hidden rounded-md border border-border/60 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_20px_40px_-20px_rgba(217,108,130,0.4)]">
-			<span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d96c82]/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+			<span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 			<div className="flex items-start justify-between gap-4">
 				<div className="space-y-1">
 					<p className="text-[10px] font-semibold uppercase tracking-widest text-primary/85">
@@ -21,7 +21,7 @@ export function LetterCard({
 					</p>
 					<h3 className="text-lg font-semibold tracking-tight text-foreground">{letter.title}</h3>
 				</div>
-				<Quote className="animate-float-slow size-4.5 shrink-0 text-primary/60 transition group-hover:text-[#d96c82]" />
+				<Quote className="animate-float-slow size-4.5 shrink-0 text-primary/60 transition group-hover:text-rose" />
 			</div>
 			<p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-muted-foreground/90">
 				{letter.content}

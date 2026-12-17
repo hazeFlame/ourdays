@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <Reveal className="w-full max-w-sm">
         <div className="space-y-6 rounded-3xl border border-white/25 bg-white/12 p-7 shadow-[0_36px_80px_-28px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-8">
           <div className="space-y-3 text-center">
-            <span className="animate-float-slow mx-auto grid size-12 place-items-center rounded-full bg-gradient-to-br from-[#d96c82] to-[#c5a880] text-white shadow-lg shadow-[#d96c82]/50">
+            <span className="animate-float-slow mx-auto grid size-12 place-items-center rounded-full bg-gradient-to-br from-rose to-gold text-white shadow-lg shadow-rose/50">
               <Heart className="animate-heartbeat size-5 fill-white" />
             </span>
             <p className="text-[10px] tracking-[0.35em] text-white/65 uppercase">

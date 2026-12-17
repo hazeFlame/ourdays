@@ -87,7 +87,7 @@ export default function StoryPage() {
 												{chapter.caption}
 											</figcaption>
 										</div>
-										<span className="animate-float-slow absolute -top-4 -right-3 grid size-11 place-items-center rounded-full bg-gradient-to-br from-[#d96c82] to-[#c5a880] text-white shadow-lg shadow-[#d96c82]/40">
+										<span className="animate-float-slow absolute -top-4 -right-3 grid size-11 place-items-center rounded-full bg-gradient-to-br from-rose to-gold text-white shadow-lg shadow-rose/40">
 											<HeartHandshake className="size-5" />
 										</span>
 									</figure>
@@ -105,7 +105,7 @@ export default function StoryPage() {
 										<p className="max-w-md text-sm leading-loose text-muted-foreground sm:text-base">
 											{chapter.body}
 										</p>
-										<div className="h-px w-24 bg-gradient-to-r from-[#d96c82] via-[#c5a880] to-transparent" />
+										<div className="h-px w-24 bg-gradient-to-r from-rose via-gold to-transparent" />
 									</div>
 								</article>
 							</Reveal>

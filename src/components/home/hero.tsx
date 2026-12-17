@@ -152,7 +152,7 @@ export function HomeHero({
 								<div className="space-y-4">
 									<p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/80">
 										我们已经一起走过
-										<Heart className="animate-heartbeat size-3.5 text-[#d96c82]" fill="currentColor" />
+										<Heart className="animate-heartbeat size-3.5 text-rose" fill="currentColor" />
 									</p>
 									<div className="space-y-0.5">
 										<p className="text-6xl font-light tracking-tighter text-primary">

@@ -42,7 +42,7 @@ function CountdownRing({
 					strokeWidth="3"
 				/>
 				<circle
-					className="stroke-[#d96c82] transition-[stroke-dashoffset] duration-1000 ease-out"
+					className="stroke-rose transition-[stroke-dashoffset] duration-1000 ease-out"
 					cx="32"
 					cy="32"
 					fill="none"
@@ -58,9 +58,9 @@ function CountdownRing({
 			</svg>
 			<div className="text-center">
 				{daysLeft === null ? (
-					<CalendarHeart className="mx-auto size-5 text-[#d96c82]" />
+					<CalendarHeart className="mx-auto size-5 text-rose" />
 				) : daysLeft === 0 ? (
-					<Sparkles className="animate-heartbeat mx-auto size-5 text-[#d96c82]" />
+					<Sparkles className="animate-heartbeat mx-auto size-5 text-rose" />
 				) : (
 					<>
 						<p className="text-base leading-none font-semibold text-foreground">
@@ -73,7 +73,7 @@ function CountdownRing({
 				)}
 			</div>
 			{isPrimary ? (
-				<span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-gradient-to-br from-[#d96c82] to-[#c5a880] shadow-[0_0_10px_rgba(217,108,130,0.9)]" />
+				<span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-gradient-to-br from-rose to-gold shadow-[0_0_10px_rgba(217,108,130,0.9)]" />
 			) : null}
 		</div>
 	);
@@ -144,11 +144,11 @@ export default async function AnniversariesPage() {
 										className={cn(
 											"group relative h-full overflow-hidden rounded-2xl border bg-card p-6 transition duration-500 hover:-translate-y-1",
 											item.isPrimary
-												? "border-[#d96c82]/50 shadow-[0_24px_48px_-22px_rgba(217,108,130,0.55)] hover:shadow-[0_30px_60px_-22px_rgba(217,108,130,0.7)]"
-												: "border-border/60 hover:border-[#d96c82]/40 hover:shadow-[0_24px_48px_-22px_rgba(217,108,130,0.45)]",
+												? "border-rose/50 shadow-[0_24px_48px_-22px_rgba(217,108,130,0.55)] hover:shadow-[0_30px_60px_-22px_rgba(217,108,130,0.7)]"
+												: "border-border/60 hover:border-rose/40 hover:shadow-[0_24px_48px_-22px_rgba(217,108,130,0.45)]",
 										)}
 									>
-										<span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#d96c82] via-[#c5a880] to-transparent opacity-50 transition duration-500 group-hover:opacity-100" />
+										<span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose via-gold to-transparent opacity-50 transition duration-500 group-hover:opacity-100" />
 										<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
 										<div className="relative flex items-start gap-5">
 											<CountdownRing
@@ -161,12 +161,12 @@ export default async function AnniversariesPage() {
 														{item.title}
 													</h2>
 													{item.isPrimary ? (
-														<span className="rounded-full bg-gradient-to-r from-[#d96c82] to-[#c5a880] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-white uppercase shadow-[0_0_14px_rgba(217,108,130,0.55)]">
+														<span className="rounded-full bg-gradient-to-r from-rose to-gold px-2 py-0.5 text-[9px] font-semibold tracking-wider text-white uppercase shadow-rose-glow">
 															主要
 														</span>
 													) : null}
 													{daysLeft === 0 ? (
-														<span className="rounded-full bg-[#d96c82]/12 px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[#d96c82] uppercase">
+														<span className="rounded-full bg-rose/12 px-2 py-0.5 text-[9px] font-semibold tracking-wider text-rose uppercase">
 															就是今天
 														</span>
 													) : null}

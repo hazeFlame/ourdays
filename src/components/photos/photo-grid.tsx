@@ -179,7 +179,7 @@ export function PhotoGrid({
 					const cover = group.photos[0];
 					return (
 						<motion.button
-							className={`group relative overflow-hidden rounded-2xl border border-border/60 bg-card text-left transition duration-500 hover:-translate-y-1.5 hover:border-[#d96c82]/60 hover:shadow-[0_28px_56px_-20px_rgba(217,108,130,0.55)] ${masonry ? "block w-full break-inside-avoid" : ""}`}
+							className={`group relative overflow-hidden rounded-2xl border border-border/60 bg-card text-left transition duration-500 hover:-translate-y-1.5 hover:border-rose/60 hover:shadow-[0_28px_56px_-20px_rgba(217,108,130,0.55)] ${masonry ? "block w-full break-inside-avoid" : ""}`}
 							initial={reduceMotion ? false : { opacity: 0, y: 36, rotate: index % 2 === 0 ? -1.2 : 1.2 }}
 							key={group.title}
 							onClick={() => openGroup(group)}
@@ -198,7 +198,7 @@ export function PhotoGrid({
 								group={group}
 							/>
 							{/* 悬停时底部浮起的玫瑰光晕 */}
-							<span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#d96c82]/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+							<span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-rose/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
 							<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
 							<div className="space-y-2.5 p-5">
 								<div className="flex items-center justify-between gap-3">
@@ -291,7 +291,7 @@ export function PhotoGrid({
 									unoptimized
 								/>
 							) : (
-								<div className="grid h-full place-items-center bg-linear-to-br from-[#D96C82] via-[#D7B377] to-[#8FAE9B] text-3xl font-semibold text-white">
+								<div className="grid h-full place-items-center bg-linear-to-br from-rose via-[#D7B377] to-[#8FAE9B] text-3xl font-semibold text-white">
 									{selectedGroup.title}
 								</div>
 							)}

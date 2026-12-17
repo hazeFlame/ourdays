@@ -40,8 +40,8 @@ export default async function Home() {
 			<section className="memory-section">
 				<div className="memory-shell grid gap-6 md:grid-cols-3">
 					<Reveal>
-						<div className="flex h-full flex-col justify-between rounded-md border border-border/60 bg-card p-6 shadow-none transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_18px_36px_-18px_rgba(217,108,130,0.35)]">
-							<Heart className="animate-heartbeat size-5 stroke-[1.5] text-[#d96c82]" fill="currentColor" />
+						<div className="flex h-full flex-col justify-between rounded-md border border-border/60 bg-card p-6 shadow-none transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-rose-soft">
+							<Heart className="animate-heartbeat size-5 stroke-[1.5] text-rose" fill="currentColor" />
 							<div className="mt-6">
 								<p className="text-4xl font-light tracking-tight text-primary">
 									<AnimatedNumber value={loveDays} />
