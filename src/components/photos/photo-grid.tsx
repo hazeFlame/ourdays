@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 
 import type { MemoryPhoto } from "@/lib/content";
@@ -42,7 +43,7 @@ function PhotoTile({
 		return (
 			<Image
 				alt={photo.title}
-				className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+				className="h-full w-full object-cover transition duration-[1200ms] ease-out group-hover:scale-110"
 				fill
 				sizes="(min-width: 1024px) 20vw, (min-width: 640px) 25vw, 50vw"
 				src={url}
@@ -129,6 +130,7 @@ export function PhotoGrid({
 	photos: MemoryPhoto[];
 	maxGroups?: number;
 }) {
+	const reduceMotion = useReducedMotion();
 	const [selectedGroup, setSelectedGroup] = useState<PhotoGroup | null>(null);
 	const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -156,13 +158,18 @@ export function PhotoGrid({
 				{visibleGroups.map((group, index) => {
 					const cover = group.photos[0];
 					return (
-						<button
-							className="group overflow-hidden rounded-md border border-border/60 bg-card text-left transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_15px_30px_-15px_rgba(0,0,0,0.08)]"
+						<motion.button
+							className="group relative overflow-hidden rounded-md border border-border/60 bg-card text-left transition duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-[0_22px_40px_-18px_rgba(217,108,130,0.4)]"
+							initial={reduceMotion ? false : { opacity: 0, y: 36, rotate: index % 2 === 0 ? -1.2 : 1.2 }}
 							key={group.title}
 							onClick={() => openGroup(group)}
+							transition={{ duration: 0.75, delay: (index % 3) * 0.12, ease: [0.22, 1, 0.36, 1] }}
 							type="button"
+							viewport={{ once: true, margin: "-60px" }}
+							whileInView={{ opacity: 1, y: 0, rotate: 0 }}
 						>
 							<AlbumCover fallbackIndex={index} group={group} />
+							<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
 							<div className="space-y-2.5 p-5">
 								<div className="flex items-center justify-between gap-3">
 									<h3 className="font-semibold text-sm tracking-tight text-foreground">{group.title}</h3>
@@ -183,7 +190,7 @@ export function PhotoGrid({
 									<span>{formatDisplayDate(cover.createdAt)}</span>
 								</div>
 							</div>
-						</button>
+						</motion.button>
 					);
 				})}
 			</div>
