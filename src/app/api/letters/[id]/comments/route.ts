@@ -48,6 +48,10 @@ export async function POST(
 		return jsonError("留言内容不能为空");
 	}
 
+	if (content.length > 500) {
+		return jsonError("留言太长啦，最多 500 字", 400);
+	}
+
 	// Try to get authenticated user to verify/override author if needed,
 	// or default to logged-in user name.
 	const user = await getUserFromRequest(request);

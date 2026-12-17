@@ -39,6 +39,8 @@ function initAuth() {
 		}),
 		emailAndPassword: {
 			enabled: true,
+			// 私人站点：关闭公开注册，只保留已有账号登录。
+			disableSignUp: true,
 			requireEmailVerification: false,
 			minPasswordLength: 4,
 		},

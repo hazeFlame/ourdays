@@ -9,6 +9,7 @@ import { HeartGalaxy, type GalaxyImage } from "@/components/effects/heart-galaxy
 import { MusicBox } from "@/components/effects/music-box";
 import { Starfield } from "@/components/effects/starfield";
 import { getNextAnniversary, type MemoryAnniversary, type MemoryPhoto } from "@/lib/content";
+import { useBirthdayMode } from "@/lib/birthday";
 
 const POEMS = [
 	{ line: "愿我如星君如月，夜夜流光相皎洁。", from: "范成大《车遥遥篇》" },
@@ -73,7 +74,24 @@ function Countdown({ anniversaries }: { anniversaries: MemoryAnniversary[] }) {
 		return () => window.clearInterval(timer);
 	}, []);
 
+	const birthday = useBirthdayMode();
+
 	if (!next) return null;
+	if (birthday) {
+		return (
+			<div>
+				<p className="text-caption uppercase tracking-[0.28em] text-rose-200/80">
+					今天就是这一天
+				</p>
+				<p className="mt-4 font-serif text-3xl font-light text-white">
+					生日快乐 🎂
+				</p>
+				<p className="mt-3 text-xs leading-relaxed text-white/60">
+					倒计时走完了，剩下的时间都用来陪你。
+				</p>
+			</div>
+		);
+	}
 	const diff = Math.max(0, next.nextDate.getTime() - now);
 	const parts = [
 		{ value: Math.floor(diff / 86_400_000), label: "天" },
@@ -85,7 +103,7 @@ function Countdown({ anniversaries }: { anniversaries: MemoryAnniversary[] }) {
 	return (
 		<div>
 			<p className="text-caption uppercase tracking-[0.28em] text-rose-200/80">
-				距离「{next.item.title}」
+				距离「{next.item.title}」· 精确倒计时（到当天零点）
 			</p>
 			<div className="mt-4 flex items-start gap-2.5">
 				{parts.map((part) => (
