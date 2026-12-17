@@ -6,14 +6,20 @@ export function Kicker({ className, ...props }: React.ComponentProps<"p">) {
   return <p className={cn("memory-kicker", className)} {...props} />
 }
 
-/** Numbered editorial chapter heading: 01 — Photos / 照片 */
+/** Bold-editorial chapter heading: giant "01 PHOTOS" filling the row,
+ *  thick rule above, Chinese subtitle under a hairline. */
 export function ChapterHeading({ index, en, zh, className }: { index: string; en: string; zh: string; className?: string }) {
   return (
-    <div className={cn("flex items-baseline gap-4 border-t border-ink/70 pt-5 dark:border-paper/40", className)}>
-      <span className="font-mono text-caption tracking-[0.2em] text-rose">{index}</span>
-      <Kicker>{en}</Kicker>
-      <h2 className="font-serif text-2xl font-light tracking-wide sm:text-3xl">{zh}</h2>
-      <span className="ml-auto hidden h-px flex-1 bg-border sm:block" aria-hidden />
+    <div className={cn("border-t-4 border-ink pt-4 dark:border-paper", className)}>
+      <h2 className="flex flex-wrap items-baseline gap-x-5 font-serif text-[clamp(3rem,8vw,5.5rem)] leading-[0.95] font-light tracking-tight uppercase">
+        <span className="text-outline-rose">{index}</span>
+        <span>{en}</span>
+      </h2>
+      <div className="mt-4 flex items-center gap-5 border-t border-ink/30 pt-3 dark:border-paper/30">
+        <p className="font-serif text-lg tracking-[0.2em] sm:text-xl">{zh}</p>
+        <span className="h-px flex-1 bg-ink/20 dark:bg-paper/20" aria-hidden />
+        <span className="font-mono text-micro tracking-[0.3em] text-muted-foreground uppercase">No. {index}</span>
+      </div>
     </div>
   )
 }

@@ -32,8 +32,8 @@ type PageHeroProps = {
 };
 
 /**
- * 公开页共用的全宽氛围头图：背景照片缓慢推近（Ken Burns），
- * 叠渐变遮罩与粒子，底部与页面背景自然衔接。
+ * 公开页共用的杂志式全宽头图：出血照片缓慢推近（Ken Burns），
+ * 超大描边编号压在右上角作背景，标题 clamp 宋体大字 + 粗细线 + kicker。
  */
 export function PageHero({
 	kicker,
@@ -49,7 +49,7 @@ export function PageHero({
 	return (
 		<section
 			className={cn(
-				"relative isolate flex min-h-[26rem] items-end overflow-hidden sm:min-h-[52vh]",
+				"relative isolate flex min-h-[34rem] items-end overflow-hidden sm:min-h-[68vh]",
 				className,
 			)}
 		>
@@ -61,10 +61,20 @@ export function PageHero({
 				src={pexelsImage(imageId, 1920)}
 			/>
 			{/* 渐变遮罩：压暗保证文字可读，底部融进页面背景 */}
-			<div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/20 to-background" />
-			<div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/45 via-transparent to-transparent" />
+			<div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/25 to-background" />
+			<div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/50 via-transparent to-transparent" />
 			{/* 玫瑰金光晕，呼应首页 aurora */}
-			<div className="hero-aurora pointer-events-none absolute inset-0 -z-10 opacity-70 mix-blend-screen" />
+			<div className="hero-aurora pointer-events-none absolute inset-0 -z-10 opacity-60 mix-blend-screen" />
+
+			{/* 超大描边编号背景，右上角出血裁切 */}
+			{chapter ? (
+				<span
+					aria-hidden
+					className="text-outline-paper pointer-events-none absolute -top-6 right-0 translate-x-[18%] font-serif text-[clamp(10rem,28vw,22rem)] leading-none font-light select-none"
+				>
+					{chapter}
+				</span>
+			) : null}
 
 			{effect !== "stars" ? (
 				<FallingPetals className="pointer-events-none absolute inset-0 h-full w-full" />
@@ -73,24 +83,29 @@ export function PageHero({
 				<Starfield className="pointer-events-none absolute inset-0 h-full w-full" />
 			) : null}
 
-			<div className="memory-shell relative w-full pt-28 pb-14 sm:pb-16">
+			<div className="memory-shell relative w-full pt-32 pb-14 sm:pb-16">
 				<Reveal>
-					<p className="flex items-center gap-3 text-xs font-medium tracking-[0.35em] text-white/75 uppercase">
-						{chapter ? <span className="font-mono text-rose-soft">{chapter}</span> : null}
-						<span className="h-px w-10 bg-white/40" aria-hidden />
+					{/* 粗线 + kicker 行 */}
+					<p className="flex items-center gap-4 text-xs font-medium tracking-[0.4em] text-white/85 uppercase">
+						<span className="h-[3px] w-14 bg-white" aria-hidden />
+						{chapter ? (
+							<span className="font-mono tracking-[0.2em] text-rose-light">No. {chapter}</span>
+						) : null}
 						{kicker}
+						<span className="hidden h-px flex-1 bg-white/30 sm:block" aria-hidden />
 					</p>
-					<h1 className="mt-4 font-serif text-4xl font-light tracking-wide text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] sm:text-6xl">
+					{/* 标题不对称右移，与 kicker 错位 */}
+					<h1 className="mt-6 font-serif text-[clamp(3.5rem,9vw,7rem)] leading-[1.05] font-light tracking-[0.04em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] sm:ml-16">
 						{title}
 					</h1>
-					<p className="mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+					<p className="mt-7 max-w-xl border-l-[3px] border-rose-light pl-5 text-sm leading-relaxed text-white/90 sm:ml-16 sm:text-base">
 						{line}
 					</p>
-					{children ? <div className="mt-7">{children}</div> : null}
+					{children ? <div className="mt-8 sm:ml-16">{children}</div> : null}
 				</Reveal>
 			</div>
 
-			<p className="absolute right-4 bottom-3 text-micro tracking-wider text-white/45">
+			<p className="absolute right-4 bottom-3 text-micro tracking-[0.25em] text-white/50 uppercase">
 				氛围照片来自 Pexels
 			</p>
 		</section>

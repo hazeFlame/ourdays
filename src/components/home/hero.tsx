@@ -1,16 +1,8 @@
 "use client";
 
-import type { CSSProperties, MouseEvent } from "react";
 import Link from "next/link";
-import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
-import {
-	motion,
-	useMotionValue,
-	useReducedMotion,
-	useSpring,
-	useTransform,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown, Flower2, Heart, Images, Leaf, Snowflake, Sun } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/effects/animated-number";
@@ -20,6 +12,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SiteSettings } from "@/lib/content";
 import { useBirthdayMode } from "@/lib/birthday";
+import { authClient } from "@/lib/auth-client";
+
+/** 无自定义头图时的氛围图（Pexels 免费授权） */
+const FALLBACK_HERO_IMAGE =
+	"https://images.pexels.com/photos/5785090/pexels-photo-5785090.jpeg?auto=compress&cs=tinysrgb&w=1920";
 
 export function HomeHero({
 	loveDays,
@@ -28,11 +25,10 @@ export function HomeHero({
 	loveDays: number;
 	settings: SiteSettings;
 }) {
-	const { data: session } = authClient.useSession();
-	const adminHref = session?.user ? "/admin" : "/login?callbackURL=/admin";
 	const reduceMotion = useReducedMotion();
 	const season = currentSeason();
 	const SeasonIcon = { spring: Flower2, summer: Sun, autumn: Leaf, winter: Snowflake }[season];
+	const seasonEn = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" }[season];
 	const birthday = useBirthdayMode();
 	const seasonGreeting = birthday ? "生日快乐，今天整片星空都是你的" : {
 		spring: "春天快乐，花开的时候想起你",
@@ -41,28 +37,39 @@ export function HomeHero({
 		winter: "冬天快乐，下雪的时候最想抱你",
 	}[season];
 
-	// Gentle mouse parallax: the decorative cards drift at different depths.
-	const pointerX = useMotionValue(0);
-	const pointerY = useMotionValue(0);
-	const springX = useSpring(pointerX, { stiffness: 60, damping: 18, mass: 0.6 });
-	const springY = useSpring(pointerY, { stiffness: 60, damping: 18, mass: 0.6 });
-	const cardBackX = useTransform(springX, (v) => v * -18);
-	const cardBackY = useTransform(springY, (v) => v * -12);
-	const cardMidX = useTransform(springX, (v) => v * 14);
-	const cardMidY = useTransform(springY, (v) => v * 10);
-	const cardFrontX = useTransform(springX, (v) => v * 7);
-	const cardFrontY = useTransform(springY, (v) => v * 5);
-
-	const onMouseMove = (event: MouseEvent<HTMLElement>) => {
-		if (reduceMotion) return;
-		const rect = event.currentTarget.getBoundingClientRect();
-		pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
-		pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
-	};
+	const fadeUp = (delay: number) => ({
+		initial: reduceMotion ? false : { opacity: 0, y: 24 },
+		animate: { opacity: 1, y: 0 },
+		transition: { delay, duration: 0.9, ease: "easeOut" as const },
+	});
 
 	return (
-		<section className="relative isolate overflow-hidden" onMouseMove={onMouseMove}>
-			<div className="absolute inset-0 -z-10">
+		<section className="relative isolate overflow-hidden">
+			{/* ── 刊头 Masthead ─────────────────────────────── */}
+			<div className="memory-shell pt-8 sm:pt-10">
+				<div className="flex items-center justify-between gap-4 border-t-4 border-ink pt-3 text-micro font-medium tracking-[0.35em] uppercase dark:border-paper">
+					<span>Vol. {loveDays} — {birthday ? "Birthday Issue" : `${seasonEn} Issue`}</span>
+					<span className="hidden md:inline">A magazine for two</span>
+					<span className="font-mono tracking-[0.2em]">No. {loveDays}</span>
+				</div>
+				<motion.div {...fadeUp(0)} className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 pt-5 pb-6">
+					<p className="font-serif text-[clamp(2.8rem,8vw,6rem)] leading-none font-light tracking-[0.12em]">
+						我们的情书
+					</p>
+					<div className="pb-1 text-right">
+						<p aria-hidden className="text-outline-ink font-serif text-[clamp(1.5rem,3.5vw,2.6rem)] leading-none font-light tracking-[0.3em] uppercase">
+							Our Days
+						</p>
+						<p className="mt-2 text-micro tracking-[0.4em] text-muted-foreground uppercase">
+							{birthday ? "生日特刊" : "把普通日子过成封面"}
+						</p>
+					</div>
+				</motion.div>
+				<div aria-hidden className="rule-double text-ink dark:text-paper" />
+			</div>
+
+			{/* ── 全幅出血照片 Cover photo ──────────────────── */}
+			<div className="relative h-[62vh] min-h-[26rem] w-full">
 				{settings.heroImageUrl ? (
 					<Image
 						alt={settings.heroTitle}
@@ -73,50 +80,62 @@ export function HomeHero({
 						unoptimized
 					/>
 				) : (
-					<div className="h-full w-full bg-[radial-gradient(circle_at_20%_20%,rgba(197,168,128,0.12)_0,transparent_45%),linear-gradient(135deg,var(--background)_0%,#FAF9F6_40%,#F5F5F3_100%)] dark:bg-[radial-gradient(circle_at_20%_20%,rgba(214,195,169,0.08)_0,transparent_40%),linear-gradient(135deg,#0C0A09_0%,#151311_100%)]" />
+					/* eslint-disable-next-line @next/next/no-img-element */
+					<img
+						alt={settings.heroTitle}
+						className="animate-ken-burns absolute inset-0 h-full w-full object-cover"
+						fetchPriority="high"
+						src={FALLBACK_HERO_IMAGE}
+					/>
 				)}
-				<div className="hero-aurora absolute inset-0" />
-				<div className="absolute inset-0 bg-background/50 backdrop-blur-[1px]" />
-			</div>
-			<FallingPetals className="absolute inset-0 h-full w-full" />
+				<div className="hero-aurora pointer-events-none absolute inset-0 opacity-60 mix-blend-screen" />
+				{/* 上下压暗：顶部托住 cover lines，底部托住压图大标题 */}
+				<div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
 
-			{/* Magazine masthead rule */}
-			<div className="memory-shell relative flex items-center justify-between gap-4 border-b border-ink/60 pt-8 pb-3 text-micro font-medium tracking-[0.3em] text-muted-foreground uppercase dark:border-paper/30">
-				<span>Our Days · 我们的情书</span>
-				<span className="hidden sm:inline">A magazine for two</span>
-				<span className="font-mono normal-case tracking-normal">No. {loveDays}</span>
+				{/* Cover lines：左上 */}
+				<motion.div {...fadeUp(0.15)} className="memory-shell absolute inset-x-0 top-0 pt-8 text-white">
+					<p className="flex items-center gap-3 text-micro font-medium tracking-[0.4em] uppercase">
+						<span className="h-[3px] w-10 bg-white" aria-hidden />
+						Cover Story — {birthday ? "生日特刊" : `${seasonEn} Issue`}
+					</p>
+					<p className="mt-4 font-serif text-3xl font-light tracking-[0.15em] sm:text-4xl">
+						{settings.coupleNames}
+					</p>
+					<p className="mt-3 inline-flex items-center gap-2 border-y border-white/40 py-1.5 text-caption tracking-[0.25em] text-white/90">
+						<SeasonIcon className="size-3.5" />
+						{seasonGreeting}
+					</p>
+				</motion.div>
+
+				{/* 右侧竖排诗句 */}
+				<p aria-hidden className="writing-vertical absolute top-8 right-6 hidden font-serif text-base text-white/85 md:block lg:right-10">
+					愿我如星君如月，夜夜流光相皎洁
+				</p>
 			</div>
-			<div className="memory-shell relative grid min-h-[calc(100vh-8rem)] items-center gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr]">
-				<motion.div
-					animate={{ opacity: 1, y: 0 }}
-					className="max-w-2xl space-y-8"
-					initial={{ opacity: 0, y: 15 }}
-					transition={{ duration: 0.8, ease: "easeOut" }}
-				>
-					<div className="space-y-3">
-						<p className="memory-kicker text-shimmer w-fit text-xs font-medium uppercase tracking-[0.3em]">
-							{settings.coupleNames}
-						</p>
-						<p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-card/60 px-3 py-1 text-caption tracking-wider text-muted-foreground backdrop-blur">
-							<SeasonIcon className="size-3.5 text-primary" />
-							{seasonGreeting}
-						</p>
-					</div>
-					<div className="space-y-4">
-						<h1 className="font-serif text-[clamp(2.75rem,7vw,5.5rem)] font-light leading-[1.08] tracking-wide text-foreground">
-							{settings.heroTitle}
-						</h1>
-						<p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
-							{settings.heroSubtitle}
-						</p>
-					</div>
-					<div className="flex flex-wrap items-center gap-4 pt-2">
-						<Link className={cn(buttonVariants({ size: "lg" }), "h-10 rounded-md px-5 text-xs font-semibold uppercase tracking-widest")} href="/photos">
+
+			{/* ── 主标题：跨栏压住照片下沿 ─────────────────────
+			    mix-blend-difference：压在照片上反白、落到纸面上变墨色，
+			    所以不能包进带 transform/z-index 的容器，否则混合失效。 */}
+			<div className="memory-shell">
+				<h1 className="relative -mt-[0.58em] font-serif text-[clamp(4rem,11vw,9rem)] leading-[1.02] font-light tracking-[0.04em] text-white mix-blend-difference">
+					{settings.heroTitle}
+				</h1>
+
+				{/* 副题 + 入口：不对称右移 */}
+				<motion.div {...fadeUp(0.25)} className="mt-8 grid items-end gap-8 lg:ml-[12%] lg:grid-cols-[1fr_auto]">
+					<p className="max-w-xl border-l-[3px] border-rose-deep pl-5 font-serif text-lg leading-relaxed text-foreground/85 sm:text-xl">
+						{settings.heroSubtitle}
+					</p>
+					<div className="flex flex-wrap items-center gap-4">
+						<Link
+							className={cn(buttonVariants({ size: "lg" }), "h-12 rounded-none bg-ink px-7 text-xs font-semibold tracking-[0.3em] text-paper uppercase hover:bg-rose-deep dark:bg-paper dark:text-ink dark:hover:bg-rose-light")}
+							href="/photos"
+						>
 							<Images className="size-4" />
 							看相册
 						</Link>
 						<Link
-							className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-10 rounded-md border-border/70 px-5 text-xs font-semibold uppercase tracking-widest hover:bg-muted/40")}
+							className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-none border-ink/70 px-7 text-xs font-semibold tracking-[0.3em] uppercase hover:bg-ink hover:text-paper dark:border-paper/60 dark:hover:bg-paper dark:hover:text-ink")}
 							href="/letters"
 						>
 							打开情书
@@ -126,66 +145,74 @@ export function HomeHero({
 					</div>
 				</motion.div>
 
-				<motion.div
-					animate={{ opacity: 1, scale: 1 }}
-					className="relative flex min-h-[420px] items-center justify-center"
-					initial={{ opacity: 0, scale: 0.98 }}
-					transition={{ delay: 0.1, duration: 0.8, ease: "easeOut" }}
-				>
-					{/* Decorative minimal card 1 */}
-					<motion.div className="absolute left-6 top-8" style={{ x: cardBackX, y: cardBackY }}>
-						<div
-							className="animate-float-slower h-64 w-48 rounded-md border border-border/30 bg-gradient-to-br from-[#EFECE6] to-[#D9D4C7] p-4 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] dark:from-[#292524] dark:to-[#1C1917] dark:shadow-none"
-							style={{ "--float-rotate": "-6deg" } as CSSProperties}
-						/>
-					</motion.div>
-					{/* Decorative minimal card 2 */}
-					<motion.div className="absolute right-4 top-16" style={{ x: cardMidX, y: cardMidY }}>
-						<div
-							className="animate-float-slow h-72 w-52 rounded-md border border-border/30 bg-gradient-to-br from-[#EAE6DF] via-[#DFDCD5] to-[#C8C2B7] p-4 shadow-[0_12px_36px_-15px_rgba(0,0,0,0.12)] dark:from-[#292524] dark:via-[#221F1D] dark:to-[#181615] dark:shadow-none"
-							style={{ "--float-rotate": "5deg" } as CSSProperties}
-						/>
-					</motion.div>
+				{/* ── 数据栏 The Ledger ───────────────────────── */}
+				<div className="mt-14 grid divide-y divide-ink/15 border-t-4 border-ink dark:divide-paper/15 dark:border-paper lg:grid-cols-[1.5fr_1fr_1fr] lg:divide-x lg:divide-y-0">
+					{/* 天数：超大数字，点击进后台（保留原 admin 入口逻辑） */}
+					<AdminDaysCell loveDays={loveDays} />
+					<div className="py-8 lg:px-8 lg:py-10">
+						<p className="flex items-baseline gap-3 text-micro font-medium tracking-[0.35em] text-muted-foreground uppercase">
+							<span className="font-mono text-rose-deep">02</span> The Season · 季节问候
+						</p>
+						<SeasonIcon className="mt-6 size-6 stroke-[1.25] text-rose-deep" />
+						<p className="mt-4 font-serif text-2xl leading-snug font-light">
+							{seasonGreeting}
+						</p>
+						<p className="mt-3 text-micro tracking-[0.3em] text-muted-foreground uppercase">
+							{seasonEn} — {birthday ? "Happy Birthday" : "With Love"}
+						</p>
+					</div>
+					<div className="py-8 lg:py-10 lg:pl-8">
+						<p className="flex items-baseline gap-3 text-micro font-medium tracking-[0.35em] text-muted-foreground uppercase">
+							<span className="font-mono text-rose-deep">03</span> The Couple · 情侣名
+						</p>
+						<p className="mt-6 font-serif text-3xl leading-snug font-light tracking-[0.1em]">
+							{settings.coupleNames}
+						</p>
+						<p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+							{settings.heroSubtitle}
+						</p>
+					</div>
+				</div>
 
-					{/* Main love days tracker card */}
-					<motion.div
-						className="absolute bottom-6 left-[calc(50%-7rem)]"
-						style={{ x: cardFrontX, y: cardFrontY }}
-					>
-						<Link
-							href={adminHref}
-							className="group block h-72 w-56 rounded-md border border-border/60 bg-card/95 p-6 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.12)] backdrop-blur transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-[0_25px_60px_-15px_rgba(217,108,130,0.28)] dark:shadow-none"
-						>
-							<div className="flex h-full flex-col justify-between rounded-sm border border-dashed border-border bg-background/30 p-5 transition-colors group-hover:border-primary/30">
-								<div className="space-y-4">
-									<p className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-widest text-muted-foreground/80">
-										我们已经一起走过
-										<Heart className="animate-heartbeat size-3.5 text-rose" fill="currentColor" />
-									</p>
-									<div className="space-y-0.5">
-										<p className="text-6xl font-light tracking-tighter text-primary">
-											<AnimatedNumber value={loveDays} />
-										</p>
-										<p className="text-xs font-medium tracking-wider text-muted-foreground">DAYS</p>
-									</div>
-								</div>
-								<div className="flex items-center justify-between border-t border-border/40 pt-4 text-micro font-medium tracking-wider text-primary/80">
-									<span>ENTER BACKSTAGE</span>
-									<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-								</div>
-							</div>
-						</Link>
-					</motion.div>
-				</motion.div>
+				<div className="flex items-center justify-between border-t border-ink/20 py-4 text-micro tracking-[0.35em] text-muted-foreground uppercase dark:border-paper/20">
+					<span className="inline-flex items-center gap-2">
+						向下慢慢看
+						<ChevronDown className="size-3.5 animate-bounce" />
+					</span>
+					<span className="hidden sm:inline">Our Days — Page 01</span>
+				</div>
 			</div>
 
-			<p aria-hidden className="writing-vertical pointer-events-none absolute top-28 right-6 hidden font-serif text-sm text-muted-foreground/70 lg:block">
-				愿我如星君如月，夜夜流光相皎洁
-			</p>
-			<div className="pointer-events-none absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-muted-foreground/60 sm:flex">
-				<span className="text-micro tracking-[0.3em]">向下慢慢看</span>
-				<ChevronDown className="size-4 animate-bounce" />
-			</div>
+			{/* 季节粒子（冬雪）覆在整版之上 */}
+			<FallingPetals className="pointer-events-none absolute inset-0 h-full w-full" />
 		</section>
 	);
 }
+
+/** 恋爱天数格：数字本身就是 admin 入口（已登录进 /admin，未登录先登录）。 */
+function AdminDaysCell({ loveDays }: { loveDays: number }) {
+	const { data: session } = authClient.useSession();
+	const adminHref = session?.user ? "/admin" : "/login?callbackURL=/admin";
+
+	return (
+		<Link className="group block py-8 lg:py-10 lg:pr-8" href={adminHref}>
+			<p className="flex items-baseline gap-3 text-micro font-medium tracking-[0.35em] text-muted-foreground uppercase">
+				<span className="font-mono text-rose-deep">01</span>
+				我们已经一起走过
+				<Heart className="animate-heartbeat size-3.5 self-center text-rose-deep" fill="currentColor" />
+			</p>
+			<p className="mt-2 font-serif text-[clamp(5rem,12vw,9rem)] leading-[0.95] font-light tracking-tight transition-colors duration-300 group-hover:text-rose-deep">
+				<AnimatedNumber value={loveDays} />
+			</p>
+			<p className="mt-3 flex items-center gap-3 text-micro font-medium tracking-[0.35em] text-muted-foreground uppercase">
+				Days
+				<span className="h-px w-10 bg-ink/30 transition-all duration-300 group-hover:w-16 group-hover:bg-rose-deep dark:bg-paper/30" aria-hidden />
+				<span className="inline-flex items-center gap-1.5 transition-colors group-hover:text-rose-deep">
+					Enter Backstage
+					<ArrowRight className="size-3 transition-transform group-hover:translate-x-1" />
+				</span>
+			</p>
+		</Link>
+	);
+}
+

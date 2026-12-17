@@ -82,13 +82,19 @@ type ActionResult = {
 
 type Tab = "photos" | "letters" | "timeline" | "anniversaries" | "settings";
 
-const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-	{ id: "photos", label: "相册", icon: <ImagePlus className="size-4" /> },
-	{ id: "letters", label: "情书", icon: <PenLine className="size-4" /> },
-	{ id: "timeline", label: "时间线", icon: <Clock className="size-4" /> },
-	{ id: "anniversaries", label: "纪念日", icon: <CalendarHeart className="size-4" /> },
-	{ id: "settings", label: "站点设置", icon: <Settings className="size-4" /> },
+const tabs: { id: Tab; label: string; en: string; index: string; icon: React.ReactNode }[] = [
+	{ id: "photos", label: "相册", en: "Photographs", index: "01", icon: <ImagePlus className="size-4" /> },
+	{ id: "letters", label: "情书", en: "Letters", index: "02", icon: <PenLine className="size-4" /> },
+	{ id: "timeline", label: "时间线", en: "Moments", index: "03", icon: <Clock className="size-4" /> },
+	{ id: "anniversaries", label: "纪念日", en: "Anniversaries", index: "04", icon: <CalendarHeart className="size-4" /> },
+	{ id: "settings", label: "站点设置", en: "Masthead", index: "05", icon: <Settings className="size-4" /> },
 ];
+
+/** Square, ink-block editorial button (overrides the default shadcn radius). */
+const editorialButtonClass =
+	"h-11 rounded-none bg-ink px-6 font-mono text-caption uppercase tracking-[0.25em] text-paper transition-colors hover:bg-rose hover:text-white dark:bg-paper dark:text-ink dark:hover:bg-rose dark:hover:text-white";
+const editorialDangerClass =
+	"h-11 rounded-none px-6 font-mono text-caption uppercase tracking-[0.25em]";
 
 function getString(formData: FormData, key: string) {
 	const value = formData.get(key);
@@ -101,11 +107,11 @@ function getFile(formData: FormData, key: string) {
 }
 
 const inputClass =
-	"h-9 w-full rounded-md border border-border/70 bg-background px-3 text-xs outline-none transition focus-visible:ring-1 focus-visible:ring-ring/40";
+	"h-11 w-full rounded-none border-0 border-b border-ink/30 bg-transparent px-0 font-serif text-base tracking-wide outline-none transition placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground/60 focus-visible:border-rose dark:border-paper/30";
 const textareaClass =
-	"min-h-[120px] w-full rounded-md border border-border/70 bg-background px-3 py-2 text-xs outline-none transition resize-none focus-visible:ring-1 focus-visible:ring-ring/40";
+	"min-h-[120px] w-full resize-none rounded-none border-0 border-b border-ink/30 bg-transparent px-0 py-2 font-serif text-base leading-loose tracking-wide outline-none transition placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground/60 focus-visible:border-rose dark:border-paper/30";
 const selectClass =
-	"h-9 w-full rounded-md border border-border/70 bg-background px-3 text-xs outline-none transition focus-visible:ring-1 focus-visible:ring-ring/40";
+	"h-11 w-full rounded-none border-0 border-b border-ink/30 bg-transparent px-0 font-serif text-base tracking-wide outline-none transition focus-visible:border-rose dark:border-paper/30";
 
 function Field({
 	children,
@@ -117,10 +123,12 @@ function Field({
 	hint?: string;
 }) {
 	return (
-		<label className="space-y-1.5 text-sm font-medium">
-			<span className="text-foreground">{label}</span>
+		<label className="block space-y-1">
+			<span className="font-mono text-micro uppercase tracking-[0.3em] text-muted-foreground">
+				<span className="text-rose">—</span> {label}
+			</span>
 			{children}
-			{hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
+			{hint ? <span className="text-caption text-muted-foreground">{hint}</span> : null}
 		</label>
 	);
 }
@@ -228,7 +236,7 @@ function ImageUpload({
 	if (multiple) {
 		return (
 			<div className="space-y-3">
-				<span className="text-sm font-medium text-foreground">{label}</span>
+				<span className="font-mono text-micro uppercase tracking-[0.3em] text-muted-foreground"><span className="text-rose">—</span> {label}</span>
 				<input
 					ref={inputRef}
 					accept="image/avif,image/gif,image/jpeg,image/png,image/webp"
@@ -242,7 +250,7 @@ function ImageUpload({
 				{files.length > 0 ? (
 					<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
 						{files.map((item) => (
-							<div key={item.id} className="relative aspect-square overflow-hidden rounded-md border border-border/60 bg-muted group">
+							<div key={item.id} className="group relative aspect-square overflow-hidden border border-ink/20 bg-muted dark:border-paper/20">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img
 									alt="预览"
@@ -251,25 +259,25 @@ function ImageUpload({
 								/>
 								
 								{item.status === "compressing" && (
-									<div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white text-[10px] gap-1">
+									<div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white text-micro gap-1">
 										<Loader2 className="size-3.5 animate-spin text-white" />
 										<span>压缩中...</span>
 									</div>
 								)}
 								{item.status === "uploading" && (
-									<div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white text-[10px] gap-1">
+									<div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white text-micro gap-1">
 										<Loader2 className="size-3.5 animate-spin text-primary" />
 										<span className="font-semibold">{item.progress || 0}%</span>
 									</div>
 								)}
 								{item.status === "success" && (
-									<div className="absolute inset-0 flex flex-col items-center justify-center bg-green-600/80 text-white text-[10px] gap-1">
+									<div className="absolute inset-0 flex flex-col items-center justify-center bg-green-600/80 text-white text-micro gap-1">
 										<Check className="size-5" />
 										<span>成功</span>
 									</div>
 								)}
 								{item.status === "error" && (
-									<div className="absolute inset-0 flex flex-col items-center justify-center bg-destructive/80 text-white text-[10px] gap-1">
+									<div className="absolute inset-0 flex flex-col items-center justify-center bg-destructive/80 text-white text-micro gap-1">
 										<X className="size-5" />
 										<span>失败</span>
 									</div>
@@ -285,23 +293,23 @@ function ImageUpload({
 							</div>
 						))}
 						<button
-							className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-md border-2 border-dashed border-border bg-muted/10 text-muted-foreground transition hover:border-primary/50 hover:bg-muted/30"
+							className="flex aspect-square flex-col items-center justify-center gap-1.5 border border-dashed border-ink/35 text-muted-foreground transition hover:border-rose hover:text-rose dark:border-paper/35"
 							onClick={() => inputRef.current?.click()}
 							type="button"
 						>
 							<Plus className="size-5" />
-							<span className="text-[10px] tracking-wider uppercase font-semibold">添加更多</span>
+							<span className="text-micro tracking-wider uppercase font-semibold">添加更多</span>
 						</button>
 					</div>
 				) : (
 					<button
-						className="flex h-36 w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-muted/30 text-muted-foreground transition hover:border-primary/50 hover:bg-muted/60"
+						className="flex h-44 w-full flex-col items-center justify-center gap-2 border border-dashed border-ink/35 text-muted-foreground transition hover:border-rose hover:text-rose dark:border-paper/35"
 						onClick={() => inputRef.current?.click()}
 						type="button"
 					>
 						<ImagePlus className="size-6 text-muted-foreground/80" />
-						<span className="text-xs font-semibold tracking-wide text-foreground/80">点击选择多张图片</span>
-						<span className="text-[10px] text-muted-foreground">自动压缩为 WebP · 支持批量上传</span>
+						<span className="font-serif text-xl font-light tracking-wide text-foreground">点击选择多张图片</span>
+						<span className="text-micro text-muted-foreground">自动压缩为 WebP · 支持批量上传</span>
 					</button>
 				)}
 			</div>
@@ -310,7 +318,7 @@ function ImageUpload({
 
 	return (
 		<div className="space-y-2">
-			<span className="text-sm font-medium text-foreground">{label}</span>
+			<span className="font-mono text-micro uppercase tracking-[0.3em] text-muted-foreground"><span className="text-rose">—</span> {label}</span>
 			<input
 				ref={inputRef}
 				accept="image/avif,image/gif,image/jpeg,image/png,image/webp"
@@ -320,7 +328,7 @@ function ImageUpload({
 				type="file"
 			/>
 			{singlePreview ? (
-				<div className="relative overflow-hidden rounded-md border border-border/60 bg-muted">
+				<div className="relative overflow-hidden border border-ink/20 bg-muted dark:border-paper/20">
 					{/* eslint-disable-next-line @next/next/no-img-element */}
 					<img
 						alt="预览"
@@ -343,18 +351,18 @@ function ImageUpload({
 				</div>
 			) : (
 				<button
-					className="flex h-36 w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-muted/30 text-muted-foreground transition hover:border-primary/50 hover:bg-muted/60"
+					className="flex h-44 w-full flex-col items-center justify-center gap-2 border border-dashed border-ink/35 text-muted-foreground transition hover:border-rose hover:text-rose dark:border-paper/35"
 					onClick={() => inputRef.current?.click()}
 					type="button"
 				>
 					<ImagePlus className="size-6 text-muted-foreground/80" />
-					<span className="text-xs font-semibold tracking-wide text-foreground/80">点击选择图片</span>
-					<span className="text-[10px] text-muted-foreground">自动压缩为 WebP · 最大边 1200px</span>
+					<span className="font-serif text-xl font-light tracking-wide text-foreground">点击选择图片</span>
+					<span className="text-micro text-muted-foreground">自动压缩为 WebP · 最大边 1200px</span>
 				</button>
 			)}
 			{!singlePreview && (
 				<Button
-					className="w-full"
+					className="h-11 w-full rounded-none border-ink/40 font-mono text-caption uppercase tracking-[0.25em] dark:border-paper/40"
 					onClick={() => inputRef.current?.click()}
 					size="sm"
 					type="button"
@@ -376,13 +384,13 @@ function ToastContainer({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss:
 			{toasts.map((t) => (
 				<div
 					key={t.id}
-					className={`pointer-events-auto flex items-start gap-3 rounded-md border px-4 py-3 text-xs tracking-wide shadow-md animate-in slide-in-from-right-4 fade-in duration-300 ${
+					className={`pointer-events-auto flex items-start gap-3 border border-l-4 px-4 py-3 text-xs tracking-wide shadow-lift animate-in slide-in-from-right-4 fade-in duration-300 ${
 						t.isError
-							? "bg-background border-destructive/30 text-destructive"
-							: "bg-background border-green-200 text-green-800 dark:border-green-800/40 dark:text-green-400"
+							? "bg-background border-ink/20 border-l-destructive text-destructive dark:border-paper/20"
+							: "bg-background border-ink/20 border-l-rose text-foreground dark:border-paper/20"
 					}`}
 				>
-					<span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm ${
+					<span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center ${
 						t.isError ? "bg-destructive/10 text-destructive" : "bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400"
 					}`}>
 						{t.isError
@@ -420,6 +428,14 @@ export function AdminDashboard({
 		window.location.href = "/";
 	};
 	const [activeTab, setActiveTab] = useState<Tab>("photos");
+	const tabCounts: Record<Tab, number> = {
+		photos: photos.length,
+		letters: letters.length,
+		timeline: timeline.length,
+		anniversaries: anniversaries.length,
+		settings: 1,
+	};
+	const currentTab = tabs.find((t) => t.id === activeTab) ?? tabs[0];
 	const [toasts, setToasts] = useState<ToastItem[]>([]);
 	const [isPending, setIsPending] = useState(false);
 	const [uploadFiles, setUploadFiles] = useState<UploadItem[]>([]);
@@ -740,43 +756,65 @@ export function AdminDashboard({
 	return (
 		<>
 		<ToastContainer toasts={toasts} onDismiss={dismissToast} />
-		<div className="flex min-h-screen bg-muted/20">
+		<div className="flex border-t-4 border-ink dark:border-paper">
 			{/* Sidebar */}
-			<aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 flex-col border-r border-border/30 bg-background lg:flex">
-				<div className="flex flex-1 flex-col gap-1.5 p-5">
-					<div className="mb-4 flex items-center gap-2 px-2.5">
-						<LayoutDashboard className="size-3.5 text-primary" />
-						<span className="text-[10px] tracking-[0.25em] font-semibold text-foreground/80 uppercase">后台编辑</span>
+			<aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r border-ink/25 dark:border-paper/25 lg:flex">
+				<div className="flex flex-1 flex-col overflow-y-auto py-8 pl-0 pr-8">
+					<div className="mb-8">
+						<p className="flex items-center gap-2 font-mono text-micro uppercase tracking-[0.35em] text-muted-foreground">
+							<LayoutDashboard className="size-3.5 text-rose" />
+							Contents — 目录
+						</p>
+						<p className="mt-3 font-serif text-4xl font-light tracking-wide">
+							编辑部
+						</p>
+						<p className="mt-2 font-serif text-sm font-light text-muted-foreground">
+							今日出刊，逐栏打理。
+						</p>
 					</div>
+					<nav className="border-t border-ink/70 dark:border-paper/50">
 					{tabs.map((tab) => (
 						<button
-							className={`flex items-center gap-3 rounded-md px-3.5 py-2.5 text-xs font-semibold tracking-wider transition-colors uppercase ${
+							className={`group flex w-full items-baseline gap-3 border-b border-ink/15 px-3 py-4 text-left transition-colors dark:border-paper/15 ${
 								activeTab === tab.id
-									? "bg-secondary text-primary"
-									: "text-foreground/60 hover:bg-muted/50 hover:text-foreground"
+									? "bg-ink text-paper dark:bg-paper dark:text-ink"
+									: "hover:bg-muted/60"
 							}`}
 							key={tab.id}
 							onClick={() => setActiveTab(tab.id)}
 							type="button"
 						>
-							<span className="size-4 flex items-center justify-center">{tab.icon}</span>
-							{tab.label}
+							<span className="font-mono text-caption tracking-[0.25em] text-rose">
+								{tab.index}
+							</span>
+							<span className="font-serif text-xl font-light tracking-wide">{tab.label}</span>
+							<span
+								className={`ml-auto font-mono text-micro uppercase tracking-[0.2em] ${
+									activeTab === tab.id ? "opacity-60" : "text-muted-foreground"
+								}`}
+							>
+								{tab.en}
+							</span>
+							<span className="sr-only">{tab.icon}</span>
 						</button>
 					))}
+					</nav>
 				</div>
 
 				{/* User info at sidebar bottom */}
-				<div className="mt-auto border-t border-border/30 p-5">
-					<div className="flex items-center gap-3 rounded-md bg-secondary/60 px-3 py-2">
-						<div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-							<User className="size-3.5" />
+				<div className="mt-auto border-t-2 border-ink py-6 pr-8 dark:border-paper">
+					<div className="flex items-center gap-3">
+						<div className="flex size-10 shrink-0 items-center justify-center border border-ink/30 text-rose dark:border-paper/30">
+							<User className="size-4" />
 						</div>
 						<div className="min-w-0 flex-1">
-							<p className="truncate text-xs font-semibold tracking-wide text-foreground">{displayName}</p>
-							<p className="text-[9px] tracking-wider text-muted-foreground/85 uppercase">ONLINE</p>
+							<p className="truncate font-serif text-lg font-light tracking-wide">{displayName}</p>
+							<p className="font-mono text-micro uppercase tracking-[0.3em] text-muted-foreground">
+								Editor — Online
+							</p>
 						</div>
 						<button
-							className="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+							className="shrink-0 border border-ink/25 p-2 text-muted-foreground transition-colors hover:border-rose hover:text-rose dark:border-paper/25"
 							onClick={signOut}
 							title="退出登录"
 							type="button"
@@ -790,35 +828,46 @@ export function AdminDashboard({
 			{/* Main content */}
 			<div className="flex-1 min-w-0">
 				{/* Mobile bottom nav bar */}
-				<nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t bg-background/95 backdrop-blur-sm lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+				<nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t-2 border-ink bg-background/95 backdrop-blur-sm dark:border-paper lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
 					{tabs.map((tab) => (
 						<button
-							className={`flex flex-1 flex-col items-center gap-1 px-1 py-3 text-[10px] font-medium transition-colors ${
-								activeTab === tab.id
-									? "text-primary"
-									: "text-foreground/50 hover:text-foreground"
+							className={`relative flex flex-1 flex-col items-center gap-0.5 px-1 py-2.5 transition-colors ${
+								activeTab === tab.id ? "text-rose" : "text-foreground/50 hover:text-foreground"
 							}`}
 							key={tab.id}
 							onClick={() => setActiveTab(tab.id)}
 							type="button"
 						>
-							<span className={`flex size-6 items-center justify-center rounded-lg transition-colors ${
-								activeTab === tab.id ? "bg-primary/10" : ""
-							}`}>
-								{tab.icon}
-							</span>
-							{tab.label}
+							{activeTab === tab.id && (
+								<span aria-hidden className="absolute inset-x-3 top-0 h-0.5 bg-rose" />
+							)}
+							<span className="font-mono text-micro tracking-[0.2em]">{tab.index}</span>
+							<span className="font-serif text-sm tracking-wide">{tab.label}</span>
 						</button>
 					))}
 				</nav>
 
-				<div className="px-2 py-3 pb-28 sm:px-4 lg:p-6 lg:pb-6">
-					{/* Page header */}
-					<div className="mb-4 flex items-center justify-between lg:mb-6">
-						<h1 className="text-xl font-semibold tracking-tight lg:text-2xl">
-							{tabs.find((t) => t.id === activeTab)?.label}
-						</h1>
-						<div className="flex items-center gap-2">
+				<div className="pb-28 pt-8 lg:pb-10 lg:pl-12 lg:pt-10">
+					{/* Section masthead: numbered, oversized serif, ledger figure */}
+					<div className="mb-12 flex items-end justify-between gap-6 border-b border-ink/70 pb-8 dark:border-paper/40 lg:mb-16">
+						<div className="min-w-0">
+							<p className="font-mono text-micro uppercase tracking-[0.35em] text-muted-foreground">
+								<span className="text-rose">{currentTab.index}</span>
+								{" — "}
+								{currentTab.en}
+							</p>
+							<h1 className="mt-3 font-serif text-[clamp(2.75rem,7vw,5.5rem)] font-light leading-none tracking-wide">
+								{currentTab.label}
+							</h1>
+						</div>
+						<div className="flex shrink-0 flex-col items-end gap-3">
+							<p className="font-serif text-5xl font-light leading-none tabular-nums sm:text-6xl">
+								{String(tabCounts[activeTab]).padStart(2, "0")}
+							</p>
+							<p className="font-mono text-micro uppercase tracking-[0.3em] text-muted-foreground">
+								Entries — 条目
+							</p>
+							<div className="flex items-center gap-2">
 							{isPending && (
 								<div className="flex items-center gap-1.5 text-xs text-muted-foreground lg:text-sm">
 									<Loader2 className="size-3.5 animate-spin" />
@@ -827,15 +876,16 @@ export function AdminDashboard({
 							)}
 							{/* Mobile user + logout */}
 							<div className="flex items-center gap-1.5 lg:hidden">
-								<span className="max-w-[80px] truncate text-xs text-muted-foreground">{displayName}</span>
+								<span className="max-w-[80px] truncate font-serif text-sm">{displayName}</span>
 								<button
-									className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+									className="border border-ink/25 p-1.5 text-muted-foreground transition-colors hover:border-rose hover:text-rose dark:border-paper/25"
 									onClick={signOut}
 									title="退出登录"
 									type="button"
 								>
 									<LogOut className="size-3.5" />
 								</button>
+							</div>
 							</div>
 						</div>
 					</div>
@@ -913,11 +963,11 @@ function PhotosTab({
 	uploadFile: (file: File, kind: string, onProgress?: (percent: number) => void) => Promise<string>;
 }) {
 	return (
-		<div className="space-y-8">
+		<div className="space-y-20">
 			{/* Create Album */}
-			<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-				<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">新建相册</h2>
-				<form className="grid gap-4 sm:gap-5 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
+			<div className="border-t-2 border-ink pt-8 dark:border-paper">
+				<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">新建相册</h2>
+				<form className="grid gap-x-10 gap-y-8 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
 					<input type="hidden" name="visibility" value="public" />
 					<Field label="相册标题">
 						<input className={inputClass} name="title" required placeholder="例如：千岛湖之旅" />
@@ -934,7 +984,7 @@ function PhotosTab({
 						<ImageUpload label="选择相册照片" name="image" multiple files={files} onChange={onFilesChange} />
 					</div>
 					<div className="md:col-span-2">
-						<Button disabled={isPending} type="submit">
+						<Button className={editorialButtonClass} disabled={isPending} type="submit">
 							<Plus className="size-4" />
 							创建相册
 						</Button>
@@ -951,11 +1001,11 @@ function PhotosTab({
 				}
 				const groups = Array.from(groupMap.entries());
 				return (
-					<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-						<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">
+					<div className="border-t-2 border-ink pt-8 dark:border-paper">
+						<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">
 							已有相册 ({groups.length})
 						</h2>
-						<div className="space-y-4">
+						<div className="border-t border-ink/20 dark:border-paper/20">
 							{groups.map(([title, groupPhotos]) => (
 								<AlbumItem
 									key={title}
@@ -1012,10 +1062,10 @@ function AlbumItem({
 	};
 
 	return (
-		<div className="overflow-hidden rounded-lg border bg-background">
+		<div className="border-b border-ink/20 dark:border-paper/20">
 			{/* 折叠头部 */}
 			<button
-				className="flex w-full items-center gap-4 p-4 text-left transition hover:bg-muted/40"
+				className="flex w-full items-center gap-5 px-1 py-6 text-left transition hover:bg-muted/50 sm:gap-8"
 				onClick={() => setOpen((v) => !v)}
 				type="button"
 			>
@@ -1023,28 +1073,28 @@ function AlbumItem({
 					// eslint-disable-next-line @next/next/no-img-element
 					<img
 						alt={albumTitle}
-						className="size-16 shrink-0 rounded-lg object-cover border"
+						className="size-20 shrink-0 border border-ink/20 object-cover dark:border-paper/20 sm:size-24"
 						src={coverPhoto.thumbnailUrl ?? coverPhoto.url ?? ""}
 					/>
 				) : (
-					<div className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted border border-dashed">
+					<div className="flex size-20 shrink-0 items-center justify-center border border-dashed border-ink/30 bg-muted dark:border-paper/30 sm:size-24">
 						<Plus className="size-5 text-muted-foreground" />
 					</div>
 				)}
 				<div className="min-w-0 flex-1">
-					<p className="truncate text-base font-semibold">{albumTitle}</p>
-					<p className="text-xs text-muted-foreground mt-1 space-x-2">
+					<p className="truncate font-serif text-2xl font-light tracking-wide">{albumTitle}</p>
+					<p className="mt-1.5 font-mono text-caption uppercase tracking-[0.2em] text-muted-foreground">
 						<span>共 {photos.length} 张照片</span>
 						{coverPhoto?.location && <span> · {coverPhoto.location}</span>}
 					</p>
 				</div>
-				<span className="text-xs text-muted-foreground">{open ? "收起" : "管理相册"}</span>
+				<span className="shrink-0 font-mono text-micro uppercase tracking-[0.3em] text-rose">{open ? "— 收起" : "+ 管理相册"}</span>
 			</button>
 
 			{open && (
-				<div className="border-t p-4 sm:p-5 space-y-6 bg-muted/5">
+				<div className="space-y-10 border-t border-dashed border-ink/25 py-8 dark:border-paper/25 lg:pl-32">
 					{/* 编辑相册属性 */}
-					<form className="grid gap-3 sm:gap-4 sm:grid-cols-2" onSubmit={handleSaveAlbum}>
+					<form className="grid gap-x-10 gap-y-8 sm:grid-cols-2" onSubmit={handleSaveAlbum}>
 						<Field label="相册名称">
 							<input className={inputClass} defaultValue={albumTitle} name="title" required />
 						</Field>
@@ -1061,8 +1111,9 @@ function AlbumItem({
 							</Field>
 						</div>
 						<div className="flex gap-2 md:col-span-2">
-							<Button disabled={isPending || pending} type="submit">保存相册信息</Button>
+							<Button className={editorialButtonClass} disabled={isPending || pending} type="submit">保存相册信息</Button>
 							<Button
+								className={editorialDangerClass}
 								disabled={isPending || pending}
 								onClick={() => onDelete(deleteAlbum(albumTitle), "相册已删除。")}
 								type="button"
@@ -1075,12 +1126,12 @@ function AlbumItem({
 					</form>
 
 					{/* 相册照片网格及管理 */}
-					<div className="border-t pt-4">
-						<p className="text-sm font-semibold mb-3">相册照片管理</p>
+					<div className="border-t border-ink/20 pt-8 dark:border-paper/20">
+						<p className="mb-6 font-serif text-2xl font-light tracking-wide">相册照片管理</p>
 						<div className="grid grid-cols-4 gap-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
 							{/* 单张照片展示和单独删除 */}
 							{photos.map((photo) => (
-								<div key={photo.id} className="relative aspect-square rounded-lg border bg-muted overflow-hidden group">
+								<div key={photo.id} className="group relative aspect-square overflow-hidden border border-ink/20 bg-muted dark:border-paper/20">
 									{/* eslint-disable-next-line @next/next/no-img-element */}
 									<img
 										alt={photo.title}
@@ -1153,7 +1204,7 @@ function AlbumAddPhotos({
 	};
 
 	return (
-		<label className="relative flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/10 cursor-pointer hover:bg-muted/30 transition-all select-none active:scale-[0.96] text-center p-1">
+		<label className="relative flex aspect-square cursor-pointer select-none flex-col items-center justify-center gap-1 border border-dashed border-ink/35 p-1 text-center transition hover:border-rose hover:text-rose dark:border-paper/35">
 			<input
 				type="file"
 				multiple
@@ -1165,12 +1216,12 @@ function AlbumAddPhotos({
 			{uploading ? (
 				<>
 					<Loader2 className="size-4 animate-spin text-primary" />
-					<span className="text-[9px] text-muted-foreground leading-tight">追加中...</span>
+					<span className="text-micro text-muted-foreground leading-tight">追加中...</span>
 				</>
 			) : (
 				<>
 					<Plus className="size-4 text-muted-foreground/75" />
-					<span className="text-[9px] text-muted-foreground font-medium leading-tight">追加照片</span>
+					<span className="text-micro text-muted-foreground font-medium leading-tight">追加照片</span>
 				</>
 			)}
 		</label>
@@ -1193,10 +1244,10 @@ function LettersTab({
 	onSubmit: (event: FormEvent<HTMLFormElement>, id?: string) => Promise<void>;
 }) {
 	return (
-		<div className="space-y-8">
-			<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-				<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">写一封新情书</h2>
-				<form className="grid gap-4 sm:gap-5 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
+		<div className="space-y-20">
+			<div className="border-t-2 border-ink pt-8 dark:border-paper">
+				<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">写一封新情书</h2>
+				<form className="grid gap-x-10 gap-y-8 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
 					<input type="hidden" name="visibility" value="public" />
 					<Field label="标题">
 						<input className={inputClass} name="title" placeholder="信的题目" />
@@ -1210,7 +1261,7 @@ function LettersTab({
 						</Field>
 					</div>
 					<div className="md:col-span-2">
-						<Button disabled={isPending} type="submit">
+						<Button className={editorialButtonClass} disabled={isPending} type="submit">
 							<Plus className="size-4" />
 							添加情书
 						</Button>
@@ -1219,9 +1270,9 @@ function LettersTab({
 			</div>
 
 			{letters.length > 0 && (
-				<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-					<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">已有情书 ({letters.length})</h2>
-					<div className="space-y-3">
+				<div className="border-t-2 border-ink pt-8 dark:border-paper">
+					<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">已有情书 ({letters.length})</h2>
+					<div className="border-t border-ink/20 dark:border-paper/20">
 						{letters.map((letter) => (
 							<LetterItem
 								isPending={isPending}
@@ -1251,28 +1302,28 @@ function LetterItem({
 }) {
 	const [open, setOpen] = useState(false);
 	return (
-		<div className="overflow-hidden rounded-lg border bg-background">
+		<div className="border-b border-ink/20 dark:border-paper/20">
 			<button
-				className="flex w-full items-center gap-4 p-4 text-left transition hover:bg-muted/40"
+				className="flex w-full items-center gap-5 px-1 py-6 text-left transition hover:bg-muted/50 sm:gap-8"
 				onClick={() => setOpen((v) => !v)}
 				type="button"
 			>
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+				<div className="flex size-12 shrink-0 items-center justify-center border border-ink/25 text-rose dark:border-paper/25">
 					<PenLine className="size-4" />
 				</div>
 				<div className="min-w-0 flex-1">
-					<p className="truncate font-medium">{letter.title}</p>
-					<p className="text-xs text-muted-foreground">
+					<p className="truncate font-serif text-2xl font-light tracking-wide">{letter.title}</p>
+					<p className="mt-1.5 font-mono text-caption uppercase tracking-[0.2em] text-muted-foreground">
 						{letter.author ? `${letter.author} · ` : ""}
 						{letter.visibility === "public" ? "公开" : "私密"}
 						{letter.createdBy ? ` · ${letter.createdBy} 创建` : ""}
 					</p>
 				</div>
-				<span className="text-xs text-muted-foreground">{open ? "收起" : "展开"}</span>
+				<span className="shrink-0 font-mono text-micro uppercase tracking-[0.3em] text-rose">{open ? "— 收起" : "+ 展开"}</span>
 			</button>
 			{open && (
-				<form className="border-t p-2 sm:p-4" onSubmit={(e) => onSubmit(e, letter.id)}>
-					<div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
+				<form className="border-t border-dashed border-ink/25 py-8 dark:border-paper/25 lg:pl-20" onSubmit={(e) => onSubmit(e, letter.id)}>
+					<div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
 						<input type="hidden" name="visibility" value="public" />
 						<input type="hidden" name="writtenAt" defaultValue={toDateInputValue(letter.writtenAt)} />
 						<Field label="标题">
@@ -1292,8 +1343,9 @@ function LetterItem({
 							</Field>
 						</div>
 						<div className="flex gap-2 md:col-span-2">
-							<Button disabled={isPending} type="submit">保存</Button>
+							<Button className={editorialButtonClass} disabled={isPending} type="submit">保存</Button>
 							<Button
+								className={editorialDangerClass}
 								disabled={isPending}
 								onClick={() => onDelete(deleteLetter(letter.id), "情书已删除。")}
 								type="button"
@@ -1341,10 +1393,10 @@ function TimelineTab({
 	));
 
 	return (
-		<div className="space-y-8">
-			<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-				<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">添加新事件</h2>
-				<form className="grid gap-4 sm:gap-5 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
+		<div className="space-y-20">
+			<div className="border-t-2 border-ink pt-8 dark:border-paper">
+				<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">添加新事件</h2>
+				<form className="grid gap-x-10 gap-y-8 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
 					<input type="hidden" name="visibility" value="public" />
 					<Field label="标题">
 						<input className={inputClass} name="title" placeholder="发生了什么？" />
@@ -1362,7 +1414,7 @@ function TimelineTab({
 						<textarea className={textareaClass} name="description" placeholder="更多细节…" />
 					</Field>
 					<div className="md:col-span-2">
-						<Button disabled={isPending} type="submit">
+						<Button className={editorialButtonClass} disabled={isPending} type="submit">
 							<Plus className="size-4" />
 							添加事件
 						</Button>
@@ -1371,9 +1423,9 @@ function TimelineTab({
 			</div>
 
 			{timeline.length > 0 && (
-				<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-					<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">已有事件 ({timeline.length})</h2>
-					<div className="space-y-3">
+				<div className="border-t-2 border-ink pt-8 dark:border-paper">
+					<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">已有事件 ({timeline.length})</h2>
+					<div className="border-t border-ink/20 dark:border-paper/20">
 						{timeline.map((event) => (
 							<TimelineItem
 								event={event}
@@ -1406,28 +1458,28 @@ function TimelineItem({
 }) {
 	const [open, setOpen] = useState(false);
 	return (
-		<div className="overflow-hidden rounded-lg border bg-background">
+		<div className="border-b border-ink/20 dark:border-paper/20">
 			<button
-				className="flex w-full items-center gap-4 p-4 text-left transition hover:bg-muted/40"
+				className="flex w-full items-center gap-5 px-1 py-6 text-left transition hover:bg-muted/50 sm:gap-8"
 				onClick={() => setOpen((v) => !v)}
 				type="button"
 			>
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+				<div className="flex size-12 shrink-0 items-center justify-center border border-ink/25 text-rose dark:border-paper/25">
 					<Clock className="size-4" />
 				</div>
 				<div className="min-w-0 flex-1">
-					<p className="truncate font-medium">{event.title}</p>
-					<p className="text-xs text-muted-foreground">
+					<p className="truncate font-serif text-2xl font-light tracking-wide">{event.title}</p>
+					<p className="mt-1.5 font-mono text-caption uppercase tracking-[0.2em] text-muted-foreground">
 						{toDateInputValue(event.eventDate)}
 						{event.location ? ` · ${event.location}` : ""}
 						{event.createdBy ? ` · ${event.createdBy} 创建` : ""}
 					</p>
 				</div>
-				<span className="text-xs text-muted-foreground">{open ? "收起" : "展开"}</span>
+				<span className="shrink-0 font-mono text-micro uppercase tracking-[0.3em] text-rose">{open ? "— 收起" : "+ 展开"}</span>
 			</button>
 			{open && (
-				<form className="border-t p-2 sm:p-4" onSubmit={(e) => onSubmit(e, event.id)}>
-					<div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
+				<form className="border-t border-dashed border-ink/25 py-8 dark:border-paper/25 lg:pl-20" onSubmit={(e) => onSubmit(e, event.id)}>
+					<div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
 						<input type="hidden" name="visibility" value="public" />
 						<input type="hidden" name="eventDate" defaultValue={toDateInputValue(event.eventDate)} />
 						<Field label="标题">
@@ -1450,8 +1502,9 @@ function TimelineItem({
 							/>
 						</Field>
 						<div className="flex gap-2 md:col-span-2">
-							<Button disabled={isPending} type="submit">保存</Button>
+							<Button className={editorialButtonClass} disabled={isPending} type="submit">保存</Button>
 							<Button
+								className={editorialDangerClass}
 								disabled={isPending}
 								onClick={() => onDelete(deleteTimelineEvent(event.id), "时间线事件已删除。")}
 								type="button"
@@ -1539,7 +1592,7 @@ function AnniversaryDateFields({
 							))}
 						</select>
 					</Field>
-					<label className="flex h-9 items-center gap-2 self-end rounded-md border border-border/70 bg-background px-3 text-xs font-medium">
+					<label className="flex h-11 items-center gap-2 self-end border-b border-ink/30 font-serif text-base tracking-wide dark:border-paper/30">
 						<input
 							checked={isLeapMonth}
 							className="size-3.5 accent-primary"
@@ -1576,10 +1629,10 @@ function AnniversariesTab({
 	onSubmit: (event: FormEvent<HTMLFormElement>, id?: string) => Promise<void>;
 }) {
 	return (
-		<div className="space-y-8">
-			<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-				<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">添加纪念日</h2>
-				<form className="grid gap-4 sm:gap-5 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
+		<div className="space-y-20">
+			<div className="border-t-2 border-ink pt-8 dark:border-paper">
+				<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">添加纪念日</h2>
+				<form className="grid gap-x-10 gap-y-8 sm:grid-cols-2" onSubmit={(e) => onSubmit(e)}>
 					<input type="hidden" name="isPrimary" value="on" />
 					<Field label="标题">
 						<input className={inputClass} name="title" placeholder="叫什么名字？" />
@@ -1591,7 +1644,7 @@ function AnniversariesTab({
 						</Field>
 					</div>
 					<div className="md:col-span-2">
-						<Button disabled={isPending} type="submit">
+						<Button className={editorialButtonClass} disabled={isPending} type="submit">
 							<Plus className="size-4" />
 							添加纪念日
 						</Button>
@@ -1600,9 +1653,9 @@ function AnniversariesTab({
 			</div>
 
 			{anniversaries.length > 0 && (
-				<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-					<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">已有纪念日 ({anniversaries.length})</h2>
-					<div className="space-y-3">
+				<div className="border-t-2 border-ink pt-8 dark:border-paper">
+					<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">已有纪念日 ({anniversaries.length})</h2>
+					<div className="border-t border-ink/20 dark:border-paper/20">
 						{anniversaries.map((item) => (
 							<AnniversaryItem
 								isPending={isPending}
@@ -1635,32 +1688,32 @@ function AnniversaryItem({
 	const typeLabel = getAnniversaryTypeLabel(item.type);
 
 	return (
-		<div className="overflow-hidden rounded-lg border bg-background">
+		<div className="border-b border-ink/20 dark:border-paper/20">
 			<button
-				className="flex w-full items-center gap-4 p-4 text-left transition hover:bg-muted/40"
+				className="flex w-full items-center gap-5 px-1 py-6 text-left transition hover:bg-muted/50 sm:gap-8"
 				onClick={() => setOpen((v) => !v)}
 				type="button"
 			>
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+				<div className="flex size-12 shrink-0 items-center justify-center border border-ink/25 text-rose dark:border-paper/25">
 					<CalendarHeart className="size-4" />
 				</div>
 				<div className="min-w-0 flex-1">
-					<p className="truncate font-medium">
+					<p className="truncate font-serif text-2xl font-light tracking-wide">
 						{item.title}
 						{item.isPrimary && (
-							<span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">主要</span>
+							<span className="ml-3 align-middle font-mono text-micro uppercase tracking-[0.3em] text-rose">— 主要</span>
 						)}
 					</p>
-					<p className="text-xs text-muted-foreground">
+					<p className="mt-1.5 font-mono text-caption uppercase tracking-[0.2em] text-muted-foreground">
 						{dateLabel} · {typeLabel}
 						{item.createdBy ? ` · ${item.createdBy} 创建` : ""}
 					</p>
 				</div>
-				<span className="text-xs text-muted-foreground">{open ? "收起" : "展开"}</span>
+				<span className="shrink-0 font-mono text-micro uppercase tracking-[0.3em] text-rose">{open ? "— 收起" : "+ 展开"}</span>
 			</button>
 			{open && (
-				<form className="border-t p-2 sm:p-4" onSubmit={(e) => onSubmit(e, item.id)}>
-					<div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
+				<form className="border-t border-dashed border-ink/25 py-8 dark:border-paper/25 lg:pl-20" onSubmit={(e) => onSubmit(e, item.id)}>
+					<div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
 						<input type="hidden" name="isPrimary" value="on" />
 						<Field label="标题">
 							<input className={inputClass} defaultValue={item.title} name="title" />
@@ -1676,8 +1729,9 @@ function AnniversaryItem({
 							</Field>
 						</div>
 						<div className="flex gap-2 md:col-span-2">
-							<Button disabled={isPending} type="submit">保存</Button>
+							<Button className={editorialButtonClass} disabled={isPending} type="submit">保存</Button>
 							<Button
+								className={editorialDangerClass}
 								disabled={isPending}
 								onClick={() => onDelete(deleteAnniversary(item.id), "纪念日已删除。")}
 								type="button"
@@ -1708,9 +1762,9 @@ function SettingsTab({
 	settings: SiteSettings;
 }) {
 	return (
-		<div className="rounded-md border border-border/60 bg-card p-4 sm:p-6 shadow-none">
-			<h2 className="mb-4 text-sm font-semibold sm:mb-5 sm:text-base">站点基本信息</h2>
-			<form className="grid gap-4 sm:gap-5 sm:grid-cols-2" onSubmit={onSubmit}>
+		<div className="border-t-2 border-ink pt-8 dark:border-paper">
+			<h2 className="mb-8 font-serif text-3xl font-light tracking-wide sm:text-4xl">站点基本信息</h2>
+			<form className="grid gap-x-10 gap-y-8 sm:grid-cols-2" onSubmit={onSubmit}>
 				<Field label="站点标题">
 					<input className={inputClass} defaultValue={settings.siteTitle} name="siteTitle" />
 				</Field>
@@ -1742,7 +1796,7 @@ function SettingsTab({
 					<ImageUpload existingUrl={settings.heroImageUrl} label="Hero 图片" name="heroImage" />
 				</div>
 				<div className="md:col-span-2">
-					<Button disabled={isPending} type="submit">
+					<Button className={editorialButtonClass} disabled={isPending} type="submit">
 						<Check className="size-4" />
 						保存设置
 					</Button>

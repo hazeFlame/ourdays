@@ -8,8 +8,8 @@
    Visual language: editorial magazine skeleton, starry-night climax,
    scrapbook accents. Brand colours live here and nowhere else. */
 @theme {
-	--color-rose: var(--color-rose);
-	--color-rose-soft: var(--color-rose-soft);
+	--color-rose: #d96c82;
+	--color-rose-soft: #e8a5b2;
 	--color-rose-light: #e58aa0;
 	--color-rose-deep: #c2546e;
 	--color-gold: #c5a880;
@@ -179,6 +179,40 @@
 	.writing-vertical {
 		writing-mode: vertical-rl;
 		letter-spacing: 0.35em;
+	}
+
+	/* Bold-editorial display type: hollow outline numerals / mastheads */
+	.text-outline-ink {
+		color: transparent;
+		-webkit-text-stroke: 1.5px var(--color-ink);
+	}
+	.dark .text-outline-ink {
+		-webkit-text-stroke-color: var(--color-paper);
+	}
+	.text-outline-paper {
+		color: transparent;
+		-webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.45);
+	}
+	.text-outline-rose {
+		color: transparent;
+		-webkit-text-stroke: 1.5px var(--color-rose-deep);
+	}
+
+	/* Magazine double rule: thick line over hairline (colour via text-*) */
+	.rule-double {
+		height: 7px;
+		border-top: 3px solid currentColor;
+		border-bottom: 1px solid currentColor;
+	}
+
+	/* Editorial drop cap for opening paragraphs */
+	.drop-cap::first-letter {
+		float: left;
+		padding-right: 0.12em;
+		font-family: var(--font-serif);
+		font-size: 3.4em;
+		font-weight: 300;
+		line-height: 0.85;
 	}
 
 	/* Slow, dreamy drift for decorative hero cards */
