@@ -49,7 +49,7 @@ function ThreeBurst({
 
 	useEffect(() => {
 		const fadeIn = requestAnimationFrame(() => setVignette(1));
-		const fadeOut = window.setTimeout(() => setVignette(0), 1900);
+		const fadeOut = window.setTimeout(() => setVignette(0), 2080);
 		let disposed = false;
 		let raf = 0;
 		const disposeRef = { current: undefined as (() => void) | undefined };
@@ -194,13 +194,9 @@ function ThreeBurst({
 			const tick = (now: number) => {
 				if (disposed) return;
 				const e = (now - startedAt) / duration;
-				// Phases: erupt+gather 0–0.42 · heartbeat hold 0.42–0.72 · stardust 0.72–1
+				// Phases: erupt+gather 0–0.42 · still hold ~0.9s (0.42–0.73) · stardust 0.73–1
 				const gather = easeInOut(Math.min(1, e / 0.42));
-				const beatPhase = Math.max(0, Math.min(1, (e - 0.42) / 0.3));
-				const beat = e > 0.42 && e < 0.72
-					? 1 + Math.abs(Math.sin(beatPhase * Math.PI * 2)) * 0.07 * Math.sin(beatPhase * Math.PI)
-					: 1;
-				const dissolve = Math.max(0, (e - 0.72) / 0.28);
+				const dissolve = Math.max(0, (e - 0.73) / 0.27);
 				for (const layer of layers) {
 					const pos = layer.points.geometry.attributes.position as InstanceType<typeof THREE.BufferAttribute>;
 					const arr = pos.array as Float32Array;
@@ -213,9 +209,9 @@ function ThreeBurst({
 						let x = a * ox + b * layer.controls[j] + c * layer.targets[j];
 						let y = a * oy + b * layer.controls[j+1] + c * layer.targets[j+1];
 						let z = b * layer.controls[j+2] + c * layer.targets[j+2];
-						// Heartbeat around the heart centre + inner shimmer drift.
-						x = layer.targets[j] * 0 + x * beat;
-						y = 0.5 + (y - 0.5) * beat + Math.sin(now / 700 + layer.seeds[i] * 12) * 0.03 * gather;
+						// Hold: the formed heart stays perfectly still — no scaling,
+						// no shaking. Only a whisper of inner light drift remains.
+						y += Math.sin(now / 900 + layer.seeds[i] * 12) * 0.012 * gather;
 						if (dissolve > 0) {
 							const d = dissolve * dissolve;
 							x += Math.sin(layer.seeds[i] * 40 + dissolve * 5) * d * 1.4;
@@ -227,8 +223,8 @@ function ThreeBurst({
 					pos.needsUpdate = true;
 					layer.material.opacity =
 						Math.min(1, e / 0.12) * (dissolve > 0 ? Math.max(0, 1 - dissolve * 1.15) : 0.95);
-					layer.material.size = layer.baseSize * (1 + Math.sin(now / 260) * 0.12);
-					layer.points.rotation.y = Math.sin(e * Math.PI) * 0.16;
+					// Gentle glow breathing only; the heart shape itself never moves.
+					layer.material.size = layer.baseSize * (1 + Math.sin(now / 650) * 0.05);
 				}
 				const ringK = Math.min(1, e / 0.22);
 				ring.scale.setScalar(1 + easeOut(ringK) * 7);
