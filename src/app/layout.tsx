@@ -3,8 +3,8 @@ import { Geist, Geist_Mono, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/layout/site-header";
+import { FloatingWidgets } from "@/components/effects/floating-widgets";
 import { SiteFooter } from "@/components/layout/site-footer";
-
 const geistSans = Geist({
 	variable: "--font-geist-sans",
 	subsets: ["latin"],
@@ -50,6 +50,7 @@ export default function RootLayout({
 							{children}
 						</main>
 						<SiteFooter />
+						<FloatingWidgets />
 					</div>
 				</ThemeProvider>
 			</body>

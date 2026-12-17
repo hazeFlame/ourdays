@@ -338,3 +338,23 @@
 		animation: none;
 	}
 }
+
+/* Desk pet + floating heart */
+@keyframes pet-jump {
+	0%, 100% { translate: 0 0; }
+	35% { translate: 0 -18px; }
+	60% { translate: 0 2px; }
+}
+@keyframes heart-pop {
+	0% { transform: translateY(0) scale(0.5); opacity: 0; }
+	25% { opacity: 1; }
+	100% { transform: translateY(-46px) scale(1.15) rotate(10deg); opacity: 0; }
+}
+.pet-jump { animation: pet-jump 0.45s ease-out; }
+.animate-heart-pop { animation: heart-pop 0.95s ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+	.pet-jump, .animate-heart-pop {
+		animation: none;
+	}
+}
