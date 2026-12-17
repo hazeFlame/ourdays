@@ -34,16 +34,26 @@ export function HeartGalaxy({ images }: { images: GalaxyImage[] }) {
 
 		void (async () => {
 			const THREE = await import("three");
+			const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+			const { EffectComposer } = await import("three/addons/postprocessing/EffectComposer.js");
+			const { RenderPass } = await import("three/addons/postprocessing/RenderPass.js");
+			const { UnrealBloomPass } = await import("three/addons/postprocessing/UnrealBloomPass.js");
+			const { OutputPass } = await import("three/addons/postprocessing/OutputPass.js");
 			if (disposed || !mountRef.current) return;
 
 			const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 			const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-			renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+			renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+			renderer.toneMapping = THREE.ACESFilmicToneMapping;
+			renderer.toneMappingExposure = 1.12;
 			renderer.domElement.style.touchAction = "pan-y";
 			renderer.domElement.style.cursor = "grab";
 			mount.appendChild(renderer.domElement);
 
 			const scene = new THREE.Scene();
+			// Studio reflections so the crystal heart has something to refract.
+			const pmrem = new THREE.PMREMGenerator(renderer);
+			scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 			const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
 			camera.position.set(0, 0.6, 11.5);
 
@@ -91,17 +101,43 @@ export function HeartGalaxy({ images }: { images: GalaxyImage[] }) {
 				curveSegments: 36,
 			});
 			coreGeometry.center();
+			// A rose crystal: real light transmission and refraction,
+			// iridescent sheen, and a frosted clearcoat like frozen glass.
 			const core = new THREE.Mesh(
 				coreGeometry,
-				new THREE.MeshStandardMaterial({
-					color: 0xe14b6d,
-					emissive: 0x8f1d3a,
-					emissiveIntensity: 0.55,
-					roughness: 0.28,
-					metalness: 0.15,
+				new THREE.MeshPhysicalMaterial({
+					color: 0xfff1f4,
+					metalness: 0,
+					roughness: 0.12,
+					transmission: 0.96,
+					thickness: 2.4,
+					ior: 1.52,
+					attenuationColor: new THREE.Color(0xff5d83),
+					attenuationDistance: 1.15,
+					clearcoat: 1,
+					clearcoatRoughness: 0.22,
+					iridescence: 0.55,
+					iridescenceIOR: 1.3,
+					specularIntensity: 1.1,
+					envMapIntensity: 1.35,
 				})
 			);
 			heartGroup.add(core);
+
+			// The warm heart glowing inside the crystal.
+			const innerGlow = new THREE.Mesh(
+				coreGeometry,
+				new THREE.MeshStandardMaterial({
+					color: 0xff4d74,
+					emissive: 0xd81b4c,
+					emissiveIntensity: 1.5,
+					roughness: 0.4,
+				})
+			);
+			innerGlow.scale.setScalar(0.58);
+			heartGroup.add(innerGlow);
+			const heartLight = new THREE.PointLight(0xff6b8f, 26, 9);
+			heartGroup.add(heartLight);
 
 			// Sample points inside the 2D heart silhouette, puffed in z.
 			const insideHeart = (x: number, y: number) => {
@@ -315,11 +351,19 @@ export function HeartGalaxy({ images }: { images: GalaxyImage[] }) {
 			renderer.domElement.addEventListener("pointermove", onPointerMove);
 			renderer.domElement.addEventListener("pointerup", onPointerUp);
 
+			// Gentle bloom so the crystal edges and particles glow.
+			const composer = new EffectComposer(renderer);
+			composer.addPass(new RenderPass(scene, camera));
+			const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.85, 0.82);
+			composer.addPass(bloom);
+			composer.addPass(new OutputPass());
+
 			const resize = () => {
 				const width = mount.clientWidth;
 				const height = mount.clientHeight;
 				if (!width || !height) return;
 				renderer.setSize(width, height);
+				composer.setSize(width, height);
 				camera.aspect = width / height;
 				camera.position.z = width < 640 ? 15.5 : 11.5;
 				camera.updateProjectionMatrix();
@@ -380,7 +424,9 @@ export function HeartGalaxy({ images }: { images: GalaxyImage[] }) {
 					if (burstAge >= 1.6) burst.visible = false;
 				}
 
-				renderer.render(scene, camera);
+				innerGlow.scale.setScalar(0.58 * (1 + 0.1 * Math.pow(Math.max(0, Math.sin(t * 4.4)), 3)));
+				heartLight.intensity = 22 + 12 * Math.pow(Math.max(0, Math.sin(t * 4.4)), 3);
+				composer.render();
 			};
 			animate();
 			if (!disposed) setReady(true);
@@ -402,6 +448,9 @@ export function HeartGalaxy({ images }: { images: GalaxyImage[] }) {
 					}
 				});
 				sprite.dispose();
+				scene.environment?.dispose();
+				pmrem.dispose();
+				composer.dispose();
 				renderer.dispose();
 				renderer.domElement.remove();
 			};
