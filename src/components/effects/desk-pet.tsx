@@ -41,12 +41,28 @@ const LAYERS = {
 	headRight: { x: 442, y: 0, w: 430, h: 428, pivotX: 655, pivotY: 410 },
 	hat: { x: 52, y: 0, w: 438, h: 292, pivotX: 285, pivotY: 250 },
 };
-const EYES = [
+const EYES_LEFT = [
 	{ x: 262, y: 254 },
 	{ x: 395, y: 240 },
+];
+const EYES_RIGHT = [
 	{ x: 562, y: 244 },
 	{ x: 662, y: 254 },
 ];
+const MOUTH_RIGHT = { x: 614, y: 338 };
+const CAMERA = { x: 302, y: 528 };
+
+type PetAction =
+	| "lookAround" // left: fast glances
+	| "hopSpin" // left: bouncy little spin
+	| "photo" // left: camera flash
+	| "doze" // right: sleepy nodding
+	| "yawn" // right: big yawn
+	| "nuzzle" // right: leans into left
+	| "meet" // pair: gaze + heart between
+	| "contagious" // pair: yawn spreads
+	| "peek" // right peeks after left is clicked
+	| "lift"; // right: slow head lift when clicked
 
 type PetState = { x: number; y: number; hidden: boolean };
 
@@ -124,7 +140,7 @@ export function DeskPet() {
 	const [hearts, setHearts] = useState<number[]>([]);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const quoteIndex = useRef(0);
-	const dragRef = useRef<{ dx: number; dy: number; moved: boolean; lastX: number } | null>(null);
+	const dragRef = useRef<{ dx: number; dy: number; moved: boolean; lastX: number; side: "left" | "right" } | null>(null);
 	const bubbleTimer = useRef<number | undefined>(undefined);
 	const lookRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
 	const petSize = useRef(168);
@@ -143,6 +159,18 @@ export function DeskPet() {
 		window.clearTimeout(bubbleTimer.current);
 		bubbleTimer.current = window.setTimeout(() => setBubble(null), 4200);
 	}, []);
+
+	const sayText = useCallback((text: string, ms = 2200) => {
+		setBubble(text);
+		window.clearTimeout(bubbleTimer.current);
+		bubbleTimer.current = window.setTimeout(() => setBubble(null), ms);
+	}, []);
+	const sayTextRef = useRef(sayText);
+	useEffect(() => {
+		sayTextRef.current = sayText;
+	}, [sayText]);
+	const actionRef = useRef<(action: PetAction) => void>(() => {});
+	const draggingRef = useRef(false);
 
 	// Occasional auto-whisper.
 	useEffect(() => {
@@ -193,8 +221,35 @@ export function DeskPet() {
 			const s = W / SRC_W;
 			let hatAngle = 0;
 			let hatVelocity = 0;
-			let nextBlink = performance.now() + 1800 + Math.random() * 2600;
-			let blinkStart = 0;
+			// Independent blinks: left quick & frequent, right slow & rare.
+			const blinkL = { next: performance.now() + 1200, start: 0 };
+			const blinkR = { next: performance.now() + 2600, start: 0 };
+			// Action scheduler: each dog has its own personality & tempo.
+			let action: PetAction | null = null;
+			let actionStart = 0;
+			let nextAction = performance.now() + 3500 + Math.random() * 3000;
+			const DUR: Record<PetAction, number> = {
+				lookAround: 1600, hopSpin: 900, photo: 1100, doze: 4200,
+				yawn: 2000, nuzzle: 2600, meet: 2400, contagious: 3200,
+				peek: 1500, lift: 1600,
+			};
+			const startAction = (next: PetAction) => {
+				action = next;
+				actionStart = performance.now();
+				if (next === "photo") sayTextRef.current("咔嚓！这一刻归我啦 📸", 2000);
+				if (next === "yawn" || next === "contagious")
+					sayTextRef.current("哈啊~ 好困哦…", 2400);
+				if (next === "doze") sayTextRef.current("熊熊帽子好暖…眯一会儿 💤", 3000);
+			};
+			actionRef.current = startAction;
+			const pickAction = (): PetAction => {
+				const pool: PetAction[] = [
+					"lookAround", "lookAround", "hopSpin", "photo",
+					"doze", "doze", "yawn", "nuzzle", "meet", "contagious",
+				];
+				return pool[Math.floor(Math.random() * pool.length)];
+			};
+			const env = (p: number) => Math.sin(Math.min(1, Math.max(0, p)) * Math.PI);
 
 			const drawLayer = (
 				layer: HTMLCanvasElement,
@@ -216,72 +271,208 @@ export function DeskPet() {
 				ctx.restore();
 			};
 
+			const drawLids = (eyes: typeof EYES_LEFT, amount: number, dx: number, dy: number) => {
+				if (amount <= 0.03) return;
+				for (const eye of eyes) {
+					const ex = (eye.x + dx) * s;
+					const ey = (eye.y + dy) * s;
+					ctx.save();
+					ctx.globalAlpha = Math.min(1, amount);
+					ctx.fillStyle = "#33302e";
+					ctx.beginPath();
+					ctx.ellipse(ex, ey, 17 * s, 20 * s * Math.min(1, amount + 0.25), 0, 0, Math.PI * 2);
+					ctx.fill();
+					ctx.strokeStyle = "#1c1917";
+					ctx.lineWidth = Math.max(1.4, 3.4 * s);
+					ctx.lineCap = "round";
+					ctx.beginPath();
+					ctx.arc(ex, ey - 4 * s, 13 * s, Math.PI * 0.15, Math.PI * 0.85);
+					ctx.stroke();
+					ctx.restore();
+				}
+			};
+
+			const drawHeart = (x: number, y: number, size: number, alpha: number) => {
+				ctx.save();
+				ctx.globalAlpha = alpha;
+				ctx.fillStyle = "#d96c82";
+				ctx.translate(x * s, y * s);
+				ctx.scale(size * s, size * s);
+				ctx.beginPath();
+				ctx.moveTo(0, 0.35);
+				ctx.bezierCurveTo(-0.9, -0.35, -0.45, -1, 0, -0.45);
+				ctx.bezierCurveTo(0.45, -1, 0.9, -0.35, 0, 0.35);
+				ctx.fill();
+				ctx.restore();
+			};
+
 			const frame = (now: number) => {
 				if (disposed) return;
 				const t = now / 1000;
-				// gaze spring
 				const look = lookRef.current;
-				look.x += (look.tx - look.x) * 0.06;
-				look.y += (look.ty - look.y) * 0.06;
-				// blink envelope
-				let blink = 0;
-				if (now >= nextBlink) {
-					blinkStart = now;
-					nextBlink = now + 2200 + Math.random() * 3200;
+				// Left dog reacts fast, right dog trails dreamily.
+				look.x += (look.tx - look.x) * 0.09;
+				look.y += (look.ty - look.y) * 0.09;
+
+				if (!reduceMotion && !action && now >= nextAction && !document.hidden) {
+					startAction(pickAction());
 				}
-				const blinkElapsed = now - blinkStart;
-				if (blinkElapsed < 220) blink = Math.sin((blinkElapsed / 220) * Math.PI);
+				let p = 0;
+				if (action) {
+					p = (now - actionStart) / DUR[action];
+					if (p >= 1) {
+						action = null;
+						nextAction = now + 2600 + Math.random() * 4200;
+						p = 0;
+					}
+				}
+				const e = action ? env(p) : 0;
+
+				// Per-dog motion offsets.
+				let lAngle = 0, lDx = 0, lDy = 0; // left head extra
+				let rAngle = 0, rDx = 0, rDy = 0; // right head extra
+				let lidL = 0, lidR = 0, yawnOpen = 0, flash = 0, meetHeart = 0;
+				let bounce = 0;
+				if (action === "lookAround") {
+					lDx = Math.sin(p * Math.PI * 4) * 16 * e;
+					lAngle = Math.sin(p * Math.PI * 4) * 0.07 * e;
+				} else if (action === "hopSpin") {
+					bounce = Math.abs(Math.sin(p * Math.PI * 2)) * -14 * e;
+					lAngle = Math.sin(p * Math.PI * 2) * 0.16 * e;
+					lDy = bounce;
+				} else if (action === "photo") {
+					lDy = 10 * e; // leans in, raising the camera
+					lAngle = -0.04 * e;
+					flash = p > 0.35 && p < 0.75 ? env((p - 0.35) / 0.4) : 0;
+					rDx = -6 * e; // right dog glances over
+				} else if (action === "doze") {
+					lidR = 0.72 * e;
+					rDy = (Math.sin(p * Math.PI * 3) * 0.5 + 0.5) * 13 * e; // nodding
+					rAngle = 0.05 * e;
+				} else if (action === "yawn") {
+					yawnOpen = e;
+					lidR = 0.85 * e;
+					rDy = -6 * e;
+				} else if (action === "contagious") {
+					yawnOpen = p < 0.5 ? env(p * 2) : 0;
+					lidR = 0.85 * (p < 0.5 ? env(p * 2) : 0);
+					lidL = p >= 0.45 ? 0.8 * env((p - 0.45) / 0.55) : 0; // left catches it
+				} else if (action === "nuzzle") {
+					rDx = -26 * e;
+					rAngle = -0.1 * e;
+					lAngle = 0.05 * e;
+					meetHeart = e;
+				} else if (action === "meet") {
+					lDx = 14 * e; lAngle = 0.08 * e;
+					rDx = -14 * e; rAngle = -0.08 * e;
+					meetHeart = e;
+				} else if (action === "peek") {
+					rDy = -16 * e;
+					rDx = -10 * e;
+				} else if (action === "lift") {
+					rDy = -12 * Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5) * (p < 0.7 ? 1 : env(p));
+					lidR = 0.3 * (1 - e);
+					lDx = 8 * e; // left dog looks over too
+				}
+				// Dragging: left kicks & wiggles, right clings & trembles.
+				if (draggingRef.current && !reduceMotion) {
+					lAngle += Math.sin(t * 16) * 0.06;
+					lDy += Math.abs(Math.sin(t * 13)) * -6;
+					rAngle += Math.sin(t * 34) * 0.012;
+					rDx += Math.sin(t * 30) * 1.6;
+				}
+
+				// Blinks (independent tempos).
+				const blinkAmount = (b: typeof blinkL, gap: () => number, dur: number) => {
+					if (now >= b.next) { b.start = now; b.next = now + gap(); }
+					const el = now - b.start;
+					return el < dur ? Math.sin((el / dur) * Math.PI) : 0;
+				};
+				lidL = Math.max(lidL, reduceMotion ? 0 : blinkAmount(blinkL, () => 1600 + Math.random() * 2200, 180));
+				lidR = Math.max(lidR, reduceMotion ? 0 : blinkAmount(blinkR, () => 3200 + Math.random() * 3600, 320));
 
 				ctx.clearRect(0, 0, W, H);
-				// breathing body
-				const breathe = reduceMotion ? 0 : Math.sin(t * 1.7) * 0.008;
+				// Breathing: shared body, slow & deep (right dog's rhythm).
+				const breathe = reduceMotion ? 0 : Math.sin(t * 1.25) * 0.01;
 				ctx.save();
-				ctx.translate(W / 2, H);
+				ctx.translate(W / 2, H + bounce * s);
 				ctx.scale(1 + breathe * 0.6, 1 + breathe);
 				ctx.translate(-W / 2, -H);
 				ctx.drawImage(img, 0, 0, W, H);
 				ctx.restore();
 
 				if (!reduceMotion) {
-					const wag = Math.sin(t * 5.2) * 0.09;
-					drawLayer(layers.tailLeft, LAYERS.tailLeft, wag, 0, 0);
-					drawLayer(layers.tailRight, LAYERS.tailRight, -wag, 0, 0);
-					const swayL = Math.sin(t * 1.15) * 0.022 + look.x * 0.035;
-					const swayR = Math.sin(t * 1.15 + 1.4) * 0.022 + look.x * 0.035;
-					const headDx = look.x * 7;
-					const headDy = look.y * 4 + Math.sin(t * 1.7) * 1.6;
-					drawLayer(layers.headLeft, LAYERS.headLeft, swayL, headDx, headDy);
-					drawLayer(layers.headRight, LAYERS.headRight, swayR, headDx, headDy);
-					// straw hat with spring lag behind the left head
-					const hatTarget = swayL * 1.6 + Math.sin(t * 2.3) * 0.012;
-					hatVelocity += (hatTarget - hatAngle) * 0.045;
-					hatVelocity *= 0.82;
+					// Tails: left wags fast, right slow.
+					drawLayer(layers.tailLeft, LAYERS.tailLeft, Math.sin(t * 8.5) * 0.13, 0, bounce);
+					drawLayer(layers.tailRight, LAYERS.tailRight, Math.sin(t * 2.6 + 1) * 0.06, 0, 0);
+					// Heads: left bouncy & quick, right soft & slow.
+					const swayL = Math.sin(t * 1.9) * 0.03 + look.x * 0.045 + lAngle;
+					const swayR = Math.sin(t * 0.8 + 1.4) * 0.018 + look.x * 0.025 + rAngle;
+					const lHeadDx = look.x * 9 + lDx;
+					const lHeadDy = look.y * 5 + Math.sin(t * 2.6) * 2.4 + lDy;
+					const rHeadDx = look.x * 5 + rDx;
+					const rHeadDy = look.y * 3 + Math.sin(t * 1.25) * 1.8 + rDy;
+					drawLayer(layers.headLeft, LAYERS.headLeft, swayL, lHeadDx, lHeadDy);
+					drawLayer(layers.headRight, LAYERS.headRight, swayR, rHeadDx, rHeadDy);
+					// Straw hat: springy, bounces with the left dog.
+					const hatTarget = swayL * 1.7 + Math.sin(t * 3.4) * 0.02;
+					hatVelocity += (hatTarget - hatAngle) * 0.06;
+					hatVelocity *= 0.8;
 					hatAngle += hatVelocity;
-					drawLayer(layers.hat, LAYERS.hat, hatAngle, headDx, headDy - 1);
-					// blink: fur-coloured lids over the eyes
-					if (blink > 0.03) {
-						for (const eye of EYES) {
-							const ex = (eye.x + headDx) * s;
-							const ey = (eye.y + headDy) * s;
-							ctx.save();
-							ctx.globalAlpha = blink;
-							ctx.fillStyle = "#33302e";
+					drawLayer(layers.hat, LAYERS.hat, hatAngle, lHeadDx, lHeadDy - 1 - Math.abs(Math.sin(t * 2.6)) * 2);
+					drawLids(EYES_LEFT, lidL, lHeadDx, lHeadDy);
+					drawLids(EYES_RIGHT, lidR, rHeadDx, rHeadDy);
+					// Yawn mouth.
+					if (yawnOpen > 0.05) {
+						ctx.save();
+						ctx.globalAlpha = yawnOpen;
+						ctx.fillStyle = "#7c4a4a";
+						ctx.beginPath();
+						ctx.ellipse(
+							(MOUTH_RIGHT.x + rHeadDx) * s,
+							(MOUTH_RIGHT.y + rHeadDy) * s,
+							17 * s, 24 * s * yawnOpen, 0, 0, Math.PI * 2,
+						);
+						ctx.fill();
+						ctx.fillStyle = "#e8a0a8";
+						ctx.beginPath();
+						ctx.ellipse(
+							(MOUTH_RIGHT.x + rHeadDx) * s,
+							(MOUTH_RIGHT.y + rHeadDy + 10 * yawnOpen) * s,
+							10 * s, 8 * s * yawnOpen, 0, 0, Math.PI * 2,
+						);
+						ctx.fill();
+						ctx.restore();
+					}
+					// Camera flash starburst.
+					if (flash > 0.03) {
+						const fx = (CAMERA.x + lDx * 0.4) * s;
+						const fy = (CAMERA.y + lDy * 0.4) * s;
+						ctx.save();
+						ctx.globalAlpha = flash;
+						ctx.strokeStyle = "#ffd76a";
+						ctx.lineWidth = Math.max(1.6, 4 * s);
+						ctx.lineCap = "round";
+						for (let i = 0; i < 8; i++) {
+							const a = (i / 8) * Math.PI * 2 + 0.4;
+							const r1 = 16 * s, r2 = (44 + flash * 26) * s;
 							ctx.beginPath();
-							ctx.ellipse(ex, ey, 17 * s, 20 * s, 0, 0, Math.PI * 2);
-							ctx.fill();
-							ctx.strokeStyle = "#1c1917";
-							ctx.lineWidth = Math.max(1.4, 3.4 * s);
-							ctx.lineCap = "round";
-							ctx.beginPath();
-							ctx.arc(ex, ey - 4 * s, 13 * s, Math.PI * 0.15, Math.PI * 0.85);
+							ctx.moveTo(fx + Math.cos(a) * r1, fy + Math.sin(a) * r1);
+							ctx.lineTo(fx + Math.cos(a) * r2, fy + Math.sin(a) * r2);
 							ctx.stroke();
-							ctx.restore();
 						}
+						ctx.fillStyle = "#fff7d6";
+						ctx.beginPath();
+						ctx.arc(fx, fy, 13 * s, 0, Math.PI * 2);
+						ctx.fill();
+						ctx.restore();
+					}
+					// Little heart between them when they cuddle / meet eyes.
+					if (meetHeart > 0.05) {
+						drawHeart(447, 215 - meetHeart * 26, 30 + meetHeart * 10, meetHeart);
 					}
 				}
-				if (!reduceMotion && !document.hidden) {
-					raf = requestAnimationFrame(frame);
-				} else if (!reduceMotion) {
+				if (!reduceMotion) {
 					raf = requestAnimationFrame(frame);
 				}
 			};
@@ -327,7 +518,9 @@ export function DeskPet() {
 			dy: event.clientY - rect.top,
 			moved: false,
 			lastX: event.clientX,
+			side: event.clientX - rect.left < rect.width / 2 ? "left" : "right",
 		};
+		draggingRef.current = true;
 		event.currentTarget.setPointerCapture(event.pointerId);
 		setDragging(true);
 	};
@@ -350,14 +543,27 @@ export function DeskPet() {
 	const onPointerUp = () => {
 		const drag = dragRef.current;
 		dragRef.current = null;
+		draggingRef.current = false;
 		setDragging(false);
 		setTilt(0);
 		if (!drag) return;
 		jump();
 		if (drag.moved) {
 			persist(state);
+		} else if (drag.side === "left") {
+			// Photographer dog: snap a photo; sleepy dog peeks over after.
+			actionRef.current("photo");
+			window.setTimeout(() => actionRef.current("peek"), 1250);
+			const stamp = Date.now();
+			setHearts((current) => [...current.slice(-4), stamp]);
+			window.setTimeout(
+				() => setHearts((current) => current.filter((h) => h !== stamp)),
+				1100,
+			);
 		} else {
-			say();
+			// Sleepy dog: slow half-beat lift, then a whisper.
+			actionRef.current("lift");
+			window.setTimeout(() => say(), 650);
 			const stamp = Date.now();
 			setHearts((current) => [...current.slice(-4), stamp]);
 			window.setTimeout(
