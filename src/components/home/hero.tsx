@@ -11,10 +11,10 @@ import {
 	useSpring,
 	useTransform,
 } from "framer-motion";
-import { ArrowRight, ChevronDown, Heart, Images } from "lucide-react";
+import { ArrowRight, ChevronDown, Flower2, Heart, Images, Leaf, Snowflake, Sun } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/effects/animated-number";
-import { FallingPetals } from "@/components/effects/falling-petals";
+import { currentSeason, FallingPetals } from "@/components/effects/falling-petals";
 import { HeartBurst } from "@/components/effects/heart-burst";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,14 @@ export function HomeHero({
 	const { data: session } = authClient.useSession();
 	const adminHref = session?.user ? "/admin" : "/login?callbackURL=/admin";
 	const reduceMotion = useReducedMotion();
+	const season = currentSeason();
+	const SeasonIcon = { spring: Flower2, summer: Sun, autumn: Leaf, winter: Snowflake }[season];
+	const seasonGreeting = {
+		spring: "春天快乐，花开的时候想起你",
+		summer: "夏天快乐，萤火虫替我陪你",
+		autumn: "秋天快乐，落叶都是信",
+		winter: "冬天快乐，下雪的时候最想抱你",
+	}[season];
 
 	// Gentle mouse parallax: the decorative cards drift at different depths.
 	const pointerX = useMotionValue(0);
@@ -77,9 +85,15 @@ export function HomeHero({
 					initial={{ opacity: 0, y: 15 }}
 					transition={{ duration: 0.8, ease: "easeOut" }}
 				>
-					<p className="memory-kicker text-shimmer w-fit text-xs font-medium uppercase tracking-[0.3em]">
-						{settings.coupleNames}
-					</p>
+					<div className="space-y-3">
+						<p className="memory-kicker text-shimmer w-fit text-xs font-medium uppercase tracking-[0.3em]">
+							{settings.coupleNames}
+						</p>
+						<p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-card/60 px-3 py-1 text-[11px] tracking-wider text-muted-foreground backdrop-blur">
+							<SeasonIcon className="size-3.5 text-primary" />
+							{seasonGreeting}
+						</p>
+					</div>
 					<div className="space-y-4">
 						<h1 className="text-4xl font-light leading-[1.12] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
 							{settings.heroTitle}

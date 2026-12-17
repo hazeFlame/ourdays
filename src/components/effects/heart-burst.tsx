@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Heart } from "lucide-react";
 
+import { useHearts } from "./use-hearts";
+
 type BurstHeart = {
 	id: number;
 	x: number;
@@ -19,16 +21,17 @@ const COLORS = ["#d96c82", "#e8a5b2", "#c5a880", "#e5b8a2"];
 
 /**
  * A small "send a heart" button: each tap releases a handful of
- * hearts that float up and fade away.
+ * hearts that float up and fade away, and stores one heart in the
+ * database so passers-by can leave their blessing too.
  */
 export function HeartBurst() {
 	const [hearts, setHearts] = useState<BurstHeart[]>([]);
-	const [count, setCount] = useState(0);
+	const { stats, sendHeart, rateLimited } = useHearts();
 	const nextId = useRef(0);
 	const reduceMotion = useReducedMotion();
 
 	const burst = useCallback(() => {
-		setCount((c) => c + 1);
+		void sendHeart();
 		if (reduceMotion) return;
 		const fresh: BurstHeart[] = Array.from({ length: 7 }, () => ({
 			id: nextId.current++,
@@ -44,7 +47,7 @@ export function HeartBurst() {
 		window.setTimeout(() => {
 			setHearts((current) => current.filter((h) => !fresh.includes(h)));
 		}, 2600);
-	}, [reduceMotion]);
+	}, [reduceMotion, sendHeart]);
 
 	return (
 		<div className="relative inline-flex">
@@ -54,7 +57,11 @@ export function HeartBurst() {
 				type="button"
 			>
 				<Heart className="size-4 text-[#d96c82] transition group-hover:scale-125" fill="currentColor" />
-				{count === 0 ? "点一下，送一颗心" : `已经送出 ${count} 颗心`}
+				{rateLimited
+					? "慢一点，心要溢出来了"
+					: stats
+						? `送一颗心 · 已收到 ${stats.total.toLocaleString("zh-CN")} 颗`
+						: "点一下，送一颗心"}
 			</button>
 			<AnimatePresence>
 				{hearts.map((heart) => (

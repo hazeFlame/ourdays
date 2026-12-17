@@ -1,10 +1,16 @@
 import { Quote } from "lucide-react";
 
-import type { MemoryLetter } from "@/lib/content";
-import { formatDisplayDate, formatDisplayDateTime } from "@/lib/date";
+import type { LetterComment, PublicLetter } from "@/lib/content";
+import { formatDisplayDateTime } from "@/lib/date";
 import { LetterComments } from "./letter-comments";
 
-export function LetterCard({ letter }: { letter: MemoryLetter }) {
+export function LetterCard({
+	letter,
+	comments = [],
+}: {
+	letter: PublicLetter;
+	comments?: LetterComment[];
+}) {
 	return (
 		<article className="group relative overflow-hidden rounded-md border border-border/60 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_20px_40px_-20px_rgba(217,108,130,0.4)]">
 			<span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d96c82]/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
@@ -26,7 +32,7 @@ export function LetterCard({ letter }: { letter: MemoryLetter }) {
 					记录于 {formatDisplayDateTime(letter.createdAt)}
 				</div>
 			</div>
-			<LetterComments letterId={letter.id} />
+			<LetterComments letterId={letter.id} initialComments={comments} />
 		</article>
 	);
 }

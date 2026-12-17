@@ -3,7 +3,9 @@ import { ArrowRight, CalendarDays, Heart, PenLine } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/effects/animated-number";
 import { Reveal } from "@/components/effects/reveal";
+import { HeartWall } from "@/components/home/heart-wall";
 import { HomeHero } from "@/components/home/hero";
+import { Starlight } from "@/components/home/starlight";
 import { NextAnniversary } from "@/components/home/next-anniversary";
 import { LetterCard } from "@/components/letters/letter-card";
 import { PhotoGrid } from "@/components/photos/photo-grid";
@@ -54,6 +56,13 @@ export default async function Home() {
 				</div>
 			</section>
 
+			<Starlight
+				anniversaries={anniversaries}
+				coupleNames={settings.coupleNames}
+				loveDays={loveDays}
+				photos={photos}
+			/>
+
 			<section className="memory-section bg-card/30 dark:bg-card/5">
 				<div className="memory-shell space-y-10">
 					<Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -72,6 +81,14 @@ export default async function Home() {
 						</Link>
 					</Reveal>
 					<PhotoGrid maxGroups={3} photos={photos} />
+				</div>
+			</section>
+
+			<section className="memory-section">
+				<div className="memory-shell">
+					<Reveal>
+						<HeartWall />
+					</Reveal>
 				</div>
 			</section>
 

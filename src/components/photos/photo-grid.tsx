@@ -58,19 +58,30 @@ function PhotoTile({
 	);
 }
 
+const masonryAspects = [
+	"aspect-[4/5]",
+	"aspect-[4/3]",
+	"aspect-[3/4]",
+	"aspect-square",
+	"aspect-[4/5]",
+	"aspect-[16/11]",
+];
+
 function AlbumCover({
 	group,
 	fallbackIndex,
+	aspectClass = "aspect-[4/5]",
 }: {
 	group: PhotoGroup;
 	fallbackIndex: number;
+	aspectClass?: string;
 }) {
 	const { photos } = group;
 	const count = photos.length;
 
 	if (count === 1) {
 		return (
-			<div className="relative aspect-[4/5] overflow-hidden bg-secondary">
+			<div className={`relative ${aspectClass} overflow-hidden bg-secondary`}>
 				<PhotoTile fallbackIndex={fallbackIndex} photo={photos[0]} />
 			</div>
 		);
@@ -78,7 +89,7 @@ function AlbumCover({
 
 	if (count === 2) {
 		return (
-			<div className="relative aspect-[4/5] grid grid-cols-2 gap-0.5 overflow-hidden bg-border/40">
+			<div className={`relative ${aspectClass} grid grid-cols-2 gap-0.5 overflow-hidden bg-border/40`}>
 				{photos.slice(0, 2).map((p, i) => (
 					<div className="relative overflow-hidden bg-secondary" key={p.id}>
 						<PhotoTile fallbackIndex={fallbackIndex + i} photo={p} />
@@ -90,7 +101,7 @@ function AlbumCover({
 
 	if (count === 3) {
 		return (
-			<div className="relative aspect-[4/5] grid grid-cols-2 gap-0.5 overflow-hidden bg-border/40">
+			<div className={`relative ${aspectClass} grid grid-cols-2 gap-0.5 overflow-hidden bg-border/40`}>
 				<div className="relative row-span-2 overflow-hidden bg-secondary">
 					<PhotoTile fallbackIndex={fallbackIndex} photo={photos[0]} />
 				</div>
@@ -108,7 +119,7 @@ function AlbumCover({
 	const tiles = photos.slice(0, 4);
 	const extra = count - 4;
 	return (
-		<div className="relative aspect-[4/5] grid grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden bg-border/40">
+		<div className={`relative ${aspectClass} grid grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden bg-border/40`}>
 			{tiles.map((p, i) => (
 				<div className="relative overflow-hidden bg-secondary" key={p.id}>
 					<PhotoTile fallbackIndex={fallbackIndex + i} photo={p} />
@@ -126,9 +137,12 @@ function AlbumCover({
 export function PhotoGrid({
 	photos,
 	maxGroups,
+	masonry = false,
 }: {
 	photos: MemoryPhoto[];
 	maxGroups?: number;
+	/** 瀑布流错落排版（相册页专用） */
+	masonry?: boolean;
 }) {
 	const reduceMotion = useReducedMotion();
 	const [selectedGroup, setSelectedGroup] = useState<PhotoGroup | null>(null);
@@ -154,12 +168,18 @@ export function PhotoGrid({
 
 	return (
 		<>
-			<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+			<div
+				className={
+					masonry
+						? "columns-1 gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6"
+						: "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+				}
+			>
 				{visibleGroups.map((group, index) => {
 					const cover = group.photos[0];
 					return (
 						<motion.button
-							className="group relative overflow-hidden rounded-md border border-border/60 bg-card text-left transition duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-[0_22px_40px_-18px_rgba(217,108,130,0.4)]"
+							className={`group relative overflow-hidden rounded-2xl border border-border/60 bg-card text-left transition duration-500 hover:-translate-y-1.5 hover:border-[#d96c82]/60 hover:shadow-[0_28px_56px_-20px_rgba(217,108,130,0.55)] ${masonry ? "block w-full break-inside-avoid" : ""}`}
 							initial={reduceMotion ? false : { opacity: 0, y: 36, rotate: index % 2 === 0 ? -1.2 : 1.2 }}
 							key={group.title}
 							onClick={() => openGroup(group)}
@@ -168,7 +188,17 @@ export function PhotoGrid({
 							viewport={{ once: true, margin: "-60px" }}
 							whileInView={{ opacity: 1, y: 0, rotate: 0 }}
 						>
-							<AlbumCover fallbackIndex={index} group={group} />
+							<AlbumCover
+								aspectClass={
+									masonry
+										? masonryAspects[index % masonryAspects.length]
+										: undefined
+								}
+								fallbackIndex={index}
+								group={group}
+							/>
+							{/* 悬停时底部浮起的玫瑰光晕 */}
+							<span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#d96c82]/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
 							<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
 							<div className="space-y-2.5 p-5">
 								<div className="flex items-center justify-between gap-3">

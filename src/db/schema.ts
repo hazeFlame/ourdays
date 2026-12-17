@@ -232,3 +232,17 @@ export const lettersRelations = relations(letters, ({ many }) => ({
 	comments: many(letterComments),
 }));
 
+
+export const heartClicks = sqliteTable(
+	"heart_clicks",
+	{
+		id: text("id").primaryKey(),
+		// SHA-256 of the visitor IP, only used for gentle rate limiting.
+		ipHash: text("ip_hash").notNull(),
+		createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+	},
+	(table) => [
+		index("heart_clicks_created_at_idx").on(table.createdAt),
+		index("heart_clicks_ip_created_idx").on(table.ipHash, table.createdAt),
+	]
+);
