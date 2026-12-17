@@ -128,6 +128,7 @@ export function LetterComments({
 						value={content}
 						onChange={(e) => setContent(e.target.value)}
 						required
+						maxLength={500}
 						rows={1}
 						className="max-h-[72px] min-h-9 flex-1 resize-none border-0 border-b border-foreground/30 bg-transparent px-0 py-1.5 font-serif text-[0.95rem] outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-rose"
 						onKeyDown={(e) => {
@@ -150,6 +151,9 @@ export function LetterComments({
 						寄出
 					</button>
 				</div>
+				<p className="mt-1.5 text-right font-mono text-micro text-muted-foreground/60 tabular-nums">
+					{content.length} / 500
+				</p>
 				{error && (
 					<p className="mt-2.5 border-l-2 border-destructive pl-3 text-caption text-destructive animate-in fade-in duration-150">
 						{error}

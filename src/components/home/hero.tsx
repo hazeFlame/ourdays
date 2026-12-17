@@ -69,7 +69,7 @@ export function HomeHero({
 			</div>
 
 			{/* ── 全幅出血照片 Cover photo ──────────────────── */}
-			<div className="relative h-[62vh] min-h-[26rem] w-full">
+			<div className="relative h-[46vh] min-h-[21rem] w-full">
 				{settings.heroImageUrl ? (
 					<Image
 						alt={settings.heroTitle}
@@ -116,7 +116,7 @@ export function HomeHero({
 			{/* ── 主标题：跨栏压住照片下沿，墨色字 + 纸色光晕，
 			    照片底部已渐变融进纸面，上下两半都完整可读。 */}
 			<div className="memory-shell">
-				<h1 className="relative -mt-[0.58em] font-serif text-[clamp(4rem,11vw,9rem)] leading-[1.02] font-light tracking-[0.04em] text-ink [text-shadow:0_0_28px_var(--background),0_2px_10px_var(--background)] dark:text-paper">
+				<h1 className="relative -mt-[0.58em] font-serif text-[clamp(3.25rem,9vw,7.5rem)] leading-[1.02] font-light tracking-[0.04em] text-ink [text-shadow:0_0_28px_var(--background),0_2px_10px_var(--background)] dark:text-paper">
 					{settings.heroTitle}
 				</h1>
 
