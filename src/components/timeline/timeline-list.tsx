@@ -21,8 +21,8 @@ export function TimelineList({
 		<>
 			<div className="relative flex flex-row overflow-x-auto gap-4 pb-4 sm:flex-col sm:space-y-6 sm:overflow-x-visible sm:pb-0 scroll-smooth">
 				{/* 发光渐变时间轴线：玫瑰到金色，带一层柔光晕染 */}
-				<div className="absolute top-2 left-[15px] hidden h-[calc(100%-1rem)] w-[3px] rounded-full bg-gradient-to-b from-[#d96c82] via-[#c5a880] to-transparent opacity-70 blur-[3px] sm:block" />
-				<div className="absolute top-2 left-4 hidden h-[calc(100%-1rem)] w-px bg-gradient-to-b from-[#d96c82] via-[#c5a880] to-transparent sm:block" />
+				<div className="absolute top-2 left-[15px] hidden h-[calc(100%-1rem)] w-[3px] rounded-full bg-gradient-to-b from-rose via-gold to-transparent opacity-70 blur-[3px] sm:block" />
+				<div className="absolute top-2 left-4 hidden h-[calc(100%-1rem)] w-px bg-gradient-to-b from-rose via-gold to-transparent sm:block" />
 				{events.map((event, index) => (
 					<motion.article
 						className="relative w-[340px] max-w-[85vw] shrink-0 pl-0 sm:w-auto sm:shrink sm:pl-12"
@@ -56,24 +56,24 @@ export function TimelineList({
 						{/* 移动端横排拼接时间轴线及小圆点 */}
 						<div className="relative flex items-center justify-center h-8 mb-2 sm:hidden">
 							{/* 左半段线：第一张卡片不显示 */}
-							{index > 0 && <div className="absolute left-0 right-1/2 top-1/2 h-px bg-gradient-to-r from-transparent via-[#c5a880]/70 to-[#d96c82]/80" />}
+							{index > 0 && <div className="absolute left-0 right-1/2 top-1/2 h-px bg-gradient-to-r from-transparent via-gold/70 to-rose/80" />}
 							{/* 右半段线：最后一张卡片不显示 */}
-							{index < events.length - 1 && <div className="absolute left-1/2 right-0 top-1/2 h-px bg-gradient-to-r from-[#d96c82]/80 via-[#c5a880]/70 to-transparent" />}
+							{index < events.length - 1 && <div className="absolute left-1/2 right-0 top-1/2 h-px bg-gradient-to-r from-rose/80 via-gold/70 to-transparent" />}
 							{/* 圆心 */}
-							<div className="z-10 grid size-6 place-items-center rounded-full border border-[#d96c82]/40 bg-background shadow-[0_0_14px_rgba(217,108,130,0.55)]">
-								<Heart className="size-3 fill-[#d96c82] text-[#d96c82]" />
+							<div className="z-10 grid size-6 place-items-center rounded-full border border-rose/40 bg-background shadow-rose-glow">
+								<Heart className="size-3 fill-rose text-rose" />
 							</div>
 						</div>
 
 						{/* 桌面端直立时间轴圆点：仅在桌端显示 */}
-						<div className="absolute left-0 top-1.5 hidden size-8 place-items-center rounded-full border border-[#d96c82]/40 bg-background shadow-[0_0_18px_rgba(217,108,130,0.5)] sm:grid">
-							<span className="absolute size-3 animate-ping rounded-full bg-[#d96c82]/30 [animation-duration:2.8s]" />
-							<Heart className="animate-heartbeat relative size-3.5 fill-[#d96c82] text-[#d96c82]" />
+						<div className="absolute left-0 top-1.5 hidden size-8 place-items-center rounded-full border border-rose/40 bg-background shadow-[0_0_18px_rgba(217,108,130,0.5)] sm:grid">
+							<span className="absolute size-3 animate-ping rounded-full bg-rose/30 [animation-duration:2.8s]" />
+							<Heart className="animate-heartbeat relative size-3.5 fill-rose text-rose" />
 						</div>
 
-						<div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 transition duration-500 hover:-translate-y-1 hover:border-[#d96c82]/50 hover:shadow-[0_24px_48px_-20px_rgba(217,108,130,0.5)]">
+						<div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 transition duration-500 hover:-translate-y-1 hover:border-rose/50 hover:shadow-[0_24px_48px_-20px_rgba(217,108,130,0.5)]">
 						{/* 卡片顶部玫瑰金渐变线，悬停时亮起 */}
-						<span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#d96c82] via-[#c5a880] to-transparent opacity-40 transition duration-500 group-hover:opacity-100" />
+						<span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose via-gold to-transparent opacity-40 transition duration-500 group-hover:opacity-100" />
 						<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
 							{/* 桌面端卡片内部的 地点和时间 展示栏：仅在桌端显示 */}
 							<div className="hidden sm:flex flex-wrap items-center gap-2.5 text-[10px] tracking-wider font-semibold text-muted-foreground uppercase mb-3">

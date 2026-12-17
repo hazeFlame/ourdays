@@ -38,7 +38,7 @@ export function NextAnniversary({
 	const showOriginalDate = isLunarAnniversaryType(next.item.type);
 
 	return (
-		<div className="group h-full rounded-md border border-border/60 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_18px_36px_-18px_rgba(217,108,130,0.35)]">
+		<div className="group h-full rounded-md border border-border/60 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-rose-soft">
 			<div className="flex items-start gap-4">
 				<div className="relative grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-primary transition duration-300 group-hover:scale-110">
 					<span className="absolute inset-0 animate-ping rounded-md bg-primary/15 [animation-duration:2.6s]" />

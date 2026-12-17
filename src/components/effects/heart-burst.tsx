@@ -56,7 +56,7 @@ export function HeartBurst() {
 				onClick={burst}
 				type="button"
 			>
-				<Heart className="size-4 text-[#d96c82] transition group-hover:scale-125" fill="currentColor" />
+				<Heart className="size-4 text-rose transition group-hover:scale-125" fill="currentColor" />
 				{rateLimited
 					? "慢一点，心要溢出来了"
 					: stats

@@ -84,8 +84,8 @@ export function LettersFeed({ initialPage }: { initialPage: LettersPage }) {
 						/>
 					))
 				) : (
-					<div className="rounded-md border border-dashed border-[#d96c82]/40 bg-card p-10 text-center">
-						<MailOpen className="mx-auto size-6 text-[#d96c82]/70" />
+					<div className="rounded-md border border-dashed border-rose/40 bg-card p-10 text-center">
+						<MailOpen className="mx-auto size-6 text-rose/70" />
 						<p className="mt-3 text-sm text-muted-foreground">
 							这一页还没有信，回到前面的页看看吧。
 						</p>
@@ -112,7 +112,7 @@ export function LettersFeed({ initialPage }: { initialPage: LettersPage }) {
 							onClick={() => goToPage(data.page - 1)}
 							className={cn(
 								pageButtonClass,
-								"border-border/70 text-muted-foreground hover:border-[#d96c82]/60 hover:text-[#d96c82]"
+								"border-border/70 text-muted-foreground hover:border-rose/60 hover:text-rose"
 							)}
 						>
 							<ChevronLeft className="size-4" />
@@ -137,8 +137,8 @@ export function LettersFeed({ initialPage }: { initialPage: LettersPage }) {
 									className={cn(
 										pageButtonClass,
 										value === data.page
-											? "border-transparent bg-gradient-to-br from-[#e58aa0] to-[#d96c82] text-white shadow-[0_10px_24px_-10px_rgba(217,108,130,0.8)]"
-											: "border-border/70 text-muted-foreground hover:border-[#d96c82]/60 hover:text-[#d96c82]"
+											? "border-transparent bg-gradient-to-br from-rose-light to-rose text-white shadow-[0_10px_24px_-10px_rgba(217,108,130,0.8)]"
+											: "border-border/70 text-muted-foreground hover:border-rose/60 hover:text-rose"
 									)}
 								>
 									{value}
@@ -153,11 +153,11 @@ export function LettersFeed({ initialPage }: { initialPage: LettersPage }) {
 							onClick={() => goToPage(data.page + 1)}
 							className={cn(
 								pageButtonClass,
-								"border-border/70 text-muted-foreground hover:border-[#d96c82]/60 hover:text-[#d96c82]"
+								"border-border/70 text-muted-foreground hover:border-rose/60 hover:text-rose"
 							)}
 						>
 							{isLoading ? (
-								<Loader2 className="size-4 animate-spin text-[#d96c82]" />
+								<Loader2 className="size-4 animate-spin text-rose" />
 							) : (
 								<ChevronRight className="size-4" />
 							)}
