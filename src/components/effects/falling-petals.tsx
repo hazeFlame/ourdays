@@ -31,8 +31,26 @@ const PETAL_COLORS = [
 	"240, 201, 205", // pale blush
 ];
 
+export type Season = "spring" | "summer" | "autumn" | "winter";
+
+export function currentSeason(date = new Date()): Season {
+	const month = date.getMonth() + 1;
+	if (month >= 3 && month <= 5) return "spring";
+	if (month >= 6 && month <= 8) return "summer";
+	if (month >= 9 && month <= 11) return "autumn";
+	return "winter";
+}
+
+const SEASON_COLORS: Record<Season, string[]> = {
+	spring: PETAL_COLORS,
+	summer: ["255, 226, 150", "255, 240, 190", "214, 195, 169"],
+	autumn: ["217, 140, 80", "201, 106, 70", "224, 178, 106", "184, 92, 72"],
+	winter: ["255, 255, 255", "240, 246, 255", "255, 240, 244"],
+};
+
 /**
- * A gentle canvas of drifting petals and twinkling sparkles.
+ * A gentle seasonal canvas: spring petals, summer fireflies,
+ * autumn leaves and winter snow, with twinkling sparkles.
  * Purely decorative: pointer-events are disabled and the animation
  * is skipped entirely for visitors who prefer reduced motion.
  */
@@ -47,6 +65,7 @@ export function FallingPetals({ className }: { className?: string }) {
 		const ctx = canvas.getContext("2d");
 		if (!ctx) return;
 
+		const season = currentSeason();
 		let width = 0;
 		let height = 0;
 		let petals: Petal[] = [];
@@ -64,7 +83,7 @@ export function FallingPetals({ className }: { className?: string }) {
 			phase: Math.random() * Math.PI * 2,
 			rotation: Math.random() * Math.PI * 2,
 			rotationSpeed: (Math.random() - 0.5) * 0.02,
-			color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
+			color: SEASON_COLORS[season][Math.floor(Math.random() * SEASON_COLORS[season].length)],
 			alpha: 0.18 + Math.random() * 0.4,
 		});
 
@@ -93,13 +112,29 @@ export function FallingPetals({ className }: { className?: string }) {
 			ctx.save();
 			ctx.translate(petal.x + swayX, petal.y);
 			ctx.rotate(petal.rotation);
-			ctx.fillStyle = `rgba(${petal.color}, ${petal.alpha})`;
-			ctx.beginPath();
-			// A simple petal: two quadratic curves meeting at the tips.
-			ctx.moveTo(0, -petal.size);
-			ctx.quadraticCurveTo(petal.size * 0.85, -petal.size * 0.25, 0, petal.size);
-			ctx.quadraticCurveTo(-petal.size * 0.85, -petal.size * 0.25, 0, -petal.size);
-			ctx.fill();
+			if (season === "winter" || season === "summer") {
+				// Snowflakes and fireflies are soft glowing orbs.
+				const radius = season === "winter" ? petal.size * 0.32 : petal.size * 0.22;
+				const glow = season === "summer"
+					? 0.55 + 0.45 * Math.sin(time * 0.004 + petal.phase)
+					: 1;
+				ctx.fillStyle = `rgba(${petal.color}, ${petal.alpha * 0.28 * glow})`;
+				ctx.beginPath();
+				ctx.arc(0, 0, radius * 2.6, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.fillStyle = `rgba(${petal.color}, ${Math.min(1, petal.alpha + 0.3) * glow})`;
+				ctx.beginPath();
+				ctx.arc(0, 0, radius, 0, Math.PI * 2);
+				ctx.fill();
+			} else {
+				ctx.fillStyle = `rgba(${petal.color}, ${petal.alpha})`;
+				ctx.beginPath();
+				// A simple petal or leaf: two quadratic curves meeting at the tips.
+				ctx.moveTo(0, -petal.size);
+				ctx.quadraticCurveTo(petal.size * 0.85, -petal.size * 0.25, 0, petal.size);
+				ctx.quadraticCurveTo(-petal.size * 0.85, -petal.size * 0.25, 0, -petal.size);
+				ctx.fill();
+			}
 			ctx.restore();
 		};
 
@@ -116,9 +151,13 @@ export function FallingPetals({ className }: { className?: string }) {
 			}
 
 			for (const petal of petals) {
-				petal.y += petal.speed;
+				petal.y += season === "summer" ? -petal.speed * 0.55 : petal.speed;
 				petal.rotation += petal.rotationSpeed;
 				if (petal.y > height + 28) Object.assign(petal, spawnPetal(false));
+				if (petal.y < -28) {
+					Object.assign(petal, spawnPetal(false));
+					petal.y = height + 24;
+				}
 				drawPetal(petal, time);
 			}
 

@@ -29,6 +29,13 @@
       "when": 1780653565989,
       "tag": "0003_careful_talon",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797475471371,
+      "tag": "0004_heart_clicks",
+      "breakpoints": true
     }
   ]
 }
