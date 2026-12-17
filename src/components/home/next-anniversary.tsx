@@ -3,11 +3,10 @@
 import { useMemo } from "react";
 import { CalendarHeart } from "lucide-react";
 
-import { AnimatedNumber } from "@/components/effects/animated-number";
-
 import type { MemoryAnniversary } from "@/lib/content";
 import { getNextAnniversary } from "@/lib/content";
 import {
+	daysUntilDate,
 	formatAnniversaryDisplayDate,
 	formatDisplayDate,
 	getAnniversaryTypeLabel,
@@ -29,12 +28,7 @@ export function NextAnniversary({
 		);
 	}
 
-	const daysLeft = Math.max(
-		0,
-		Math.ceil(
-			(next.nextDate.getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000)
-		)
-	);
+	const daysLeft = daysUntilDate(next.nextDate) ?? 0;
 	const showOriginalDate = isLunarAnniversaryType(next.item.type);
 
 	return (
@@ -48,7 +42,7 @@ export function NextAnniversary({
 					<p className="text-micro uppercase tracking-widest font-semibold text-muted-foreground/80">下一个纪念日</p>
 					<h3 className="text-lg font-semibold tracking-tight text-foreground">{next.item.title}</h3>
 					<p className="text-xs text-muted-foreground font-medium">
-						{formatDisplayDate(next.nextDate)}，还有 <AnimatedNumber className="text-sm font-bold text-primary" value={daysLeft} /> 天
+						{formatDisplayDate(next.nextDate)}，还有 <span className="text-sm font-bold text-primary tabular-nums">{daysLeft}</span> 天
 					</p>
 					{showOriginalDate ? (
 						<p className="text-micro text-muted-foreground/70">

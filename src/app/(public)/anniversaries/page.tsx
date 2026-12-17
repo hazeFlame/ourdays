@@ -10,6 +10,7 @@ import {
 	formatDisplayDate,
 	formatDisplayDateTime,
 	getAnniversaryTypeLabel,
+	daysUntilDate,
 	getNextAnniversaryDate,
 	parseAnniversaryMonthDay,
 } from "@/lib/date";
@@ -17,12 +18,6 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function daysUntil(nextDate: Date | null, now: Date): number | null {
-	if (!nextDate) return null;
-	return Math.max(0, Math.ceil((nextDate.getTime() - now.getTime()) / DAY_MS));
-}
 
 /** 以一年为周期看距离进度；一次性且已过去的日子视为满格珍藏。 */
 function progressOf(daysLeft: number | null): number {
@@ -65,14 +60,14 @@ export default async function AnniversariesPage() {
 	const now = new Date();
 
 	const next = getNextAnniversary(anniversaries, now);
-	const nextDays = daysUntil(next?.nextDate ?? null, now);
+	const nextDays = daysUntilDate(next?.nextDate ?? null, now);
 	const primary = anniversaries.find((item) => item.isPrimary);
 	// 封面故事：主纪念日整行出血；没有主纪念日时用下一个日子顶上。
 	const cover = primary ?? next?.item ?? anniversaries[0] ?? null;
 	const coverNextDate = cover
 		? getNextAnniversaryDate(cover.date, cover.type, now)
 		: null;
-	const coverDays = daysUntil(coverNextDate, now);
+	const coverDays = daysUntilDate(coverNextDate, now);
 
 	return (
 		<>
@@ -291,7 +286,7 @@ export default async function AnniversariesPage() {
 										item.type,
 										now,
 									);
-									const daysLeft = daysUntil(nextDate, now);
+									const daysLeft = daysUntilDate(nextDate, now);
 									const parts = parseAnniversaryMonthDay(item.date);
 									return (
 										<Reveal delay={Math.min(index, 4) * 0.08} key={item.id}>
