@@ -66,7 +66,7 @@ function CountdownRing({
 						<p className="text-base leading-none font-semibold text-foreground">
 							{daysLeft}
 						</p>
-						<p className="mt-0.5 text-[9px] tracking-wider text-muted-foreground">
+						<p className="mt-0.5 text-micro tracking-wider text-muted-foreground">
 							天后
 						</p>
 					</>
@@ -86,6 +86,7 @@ export default async function AnniversariesPage() {
 	return (
 		<>
 			<PageHero
+				chapter="04"
 				effect="stars"
 				imageAlt="夜空中升起的许多天灯"
 				imageId={625789}
@@ -108,7 +109,7 @@ export default async function AnniversariesPage() {
 								/>
 								<div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/35 to-black/15" />
 								<div className="flex h-full min-h-44 flex-col justify-end">
-									<p className="text-[10px] tracking-[0.35em] text-white/65 uppercase">
+									<p className="text-micro tracking-[0.35em] text-white/65 uppercase">
 										Every day counts
 									</p>
 									<p className="mt-2 text-xl leading-relaxed font-light text-white sm:text-2xl">
@@ -117,7 +118,7 @@ export default async function AnniversariesPage() {
 										我们一天天靠近下一个值得庆祝的理由。
 									</p>
 								</div>
-								<p className="absolute right-4 bottom-3 text-[10px] tracking-wider text-white/45">
+								<p className="absolute right-4 bottom-3 text-micro tracking-wider text-white/45">
 									氛围照片来自 Pexels
 								</p>
 							</div>
@@ -161,12 +162,12 @@ export default async function AnniversariesPage() {
 														{item.title}
 													</h2>
 													{item.isPrimary ? (
-														<span className="rounded-full bg-gradient-to-r from-rose to-gold px-2 py-0.5 text-[9px] font-semibold tracking-wider text-white uppercase shadow-rose-glow">
+														<span className="rounded-full bg-gradient-to-r from-rose to-gold px-2 py-0.5 text-micro font-semibold tracking-wider text-white uppercase shadow-rose-glow">
 															主要
 														</span>
 													) : null}
 													{daysLeft === 0 ? (
-														<span className="rounded-full bg-rose/12 px-2 py-0.5 text-[9px] font-semibold tracking-wider text-rose uppercase">
+														<span className="rounded-full bg-rose/12 px-2 py-0.5 text-micro font-semibold tracking-wider text-rose uppercase">
 															就是今天
 														</span>
 													) : null}
@@ -181,7 +182,7 @@ export default async function AnniversariesPage() {
 														{item.description}
 													</p>
 												) : null}
-												<p className="border-t border-border/30 pt-2 text-[10px] text-muted-foreground/50">
+												<p className="border-t border-border/30 pt-2 text-micro text-muted-foreground/50">
 													记录于 {formatDisplayDateTime(item.createdAt)}
 												</p>
 											</div>

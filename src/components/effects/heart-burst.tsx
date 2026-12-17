@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Heart } from "lucide-react";
 
 import { useHearts } from "./use-hearts";
+import { isBirthdayMode } from "@/lib/birthday";
 
 type BurstHeart = {
 	id: number;
@@ -33,7 +34,7 @@ export function HeartBurst() {
 	const burst = useCallback(() => {
 		void sendHeart();
 		if (reduceMotion) return;
-		const fresh: BurstHeart[] = Array.from({ length: 7 }, () => ({
+		const fresh: BurstHeart[] = Array.from({ length: isBirthdayMode() ? 18 : 7 }, () => ({
 			id: nextId.current++,
 			x: (Math.random() - 0.5) * 56,
 			drift: (Math.random() - 0.5) * 90,

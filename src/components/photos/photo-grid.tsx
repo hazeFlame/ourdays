@@ -203,14 +203,14 @@ export function PhotoGrid({
 							<div className="space-y-2.5 p-5">
 								<div className="flex items-center justify-between gap-3">
 									<h3 className="font-semibold text-sm tracking-tight text-foreground">{group.title}</h3>
-									<span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-[10px] tracking-wider font-semibold text-muted-foreground uppercase">
+									<span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-micro tracking-wider font-semibold text-muted-foreground uppercase">
 										{cover.visibility === "private" ? "私密" : "公开"}
 									</span>
 								</div>
 								<p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground/80">
 									{cover.description || "这个相册还在等一句说明。"}
 								</p>
-								<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] tracking-wide text-muted-foreground/60 border-t border-border/30 pt-3">
+								<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-micro tracking-wide text-muted-foreground/60 border-t border-border/30 pt-3">
 									{cover.location ? (
 										<span className="inline-flex items-center gap-1">
 											<MapPin className="size-3 text-primary/80" />
@@ -235,7 +235,7 @@ export function PhotoGrid({
 						<div className="flex shrink-0 items-center justify-between border-b border-border/40 px-5 py-4">
 							<div className="space-y-0.5">
 								<h2 className="font-semibold tracking-tight text-foreground text-sm">{selectedGroup.title}</h2>
-								<p className="text-[10px] tracking-widest text-muted-foreground font-medium uppercase">
+								<p className="text-micro tracking-widest text-muted-foreground font-medium uppercase">
 									{photoIndex + 1} / {selectedGroup.photos.length} PHOTOS
 								</p>
 							</div>

@@ -14,6 +14,7 @@ export default async function TimelinePage() {
 	return (
 		<>
 			<PageHero
+				chapter="03"
 				effect="stars"
 				imageAlt="蓝色银河下的山峦"
 				imageId={9202295}

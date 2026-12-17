@@ -34,6 +34,7 @@ export default function StoryPage() {
 	return (
 		<>
 			<PageHero
+				chapter="01"
 				effect="petals"
 				imageAlt="夜空下盛开的粉色樱花"
 				imageId={2607992}
@@ -129,11 +130,11 @@ export default function StoryPage() {
 									<br />
 									都过成值得纪念的那一天。
 								</p>
-								<p className="mt-4 text-[10px] tracking-[0.35em] text-white/60 uppercase">
+								<p className="mt-4 text-micro tracking-[0.35em] text-white/60 uppercase">
 									To be continued
 								</p>
 							</blockquote>
-							<p className="absolute right-4 bottom-3 text-[10px] tracking-wider text-white/45">
+							<p className="absolute right-4 bottom-3 text-micro tracking-wider text-white/45">
 								氛围照片来自 Pexels
 							</p>
 						</figure>

@@ -71,7 +71,7 @@ function MobileNavLinks({ onNavigate }: { onNavigate?: () => void }) {
 					</div>
 					<div className="min-w-0 flex-1 space-y-0.5">
 						<p className="text-xs font-semibold tracking-wider text-foreground">{label}</p>
-						<p className="text-[11px] text-muted-foreground">{desc}</p>
+						<p className="text-caption text-muted-foreground">{desc}</p>
 					</div>
 					<ChevronRight className="size-4 shrink-0 text-muted-foreground/30" />
 				</Link>
@@ -126,7 +126,7 @@ export function SiteHeader() {
 								<MobileNavLinks onNavigate={() => setOpen(false)} />
 							</nav>
 							<div className="mt-auto border-t border-border/30 p-6 text-center space-y-2 bg-linear-to-b from-transparent to-primary/5">
-								<p className="text-[10px] tracking-[0.3em] text-primary/80 font-semibold uppercase">Our Little Universe</p>
+								<p className="text-micro tracking-[0.3em] text-primary/80 font-semibold uppercase">Our Little Universe</p>
 								<p className="text-xs text-muted-foreground italic">“ 遇见你，是所有美好的开始 ”</p>
 							</div>
 						</SheetContent>

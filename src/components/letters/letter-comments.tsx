@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@/components/ui/textarea";
 
 import { useState } from "react";
 import { Send, Loader2, User } from "lucide-react";
@@ -75,18 +76,18 @@ export function LetterComments({
 					{comments.map((comment) => (
 						<div
 							key={comment.id}
-							className="rounded bg-muted/20 p-2 text-[11px] border border-border/10 animate-in fade-in duration-200"
+							className="rounded bg-muted/20 p-2 text-caption border border-border/10 animate-in fade-in duration-200"
 						>
 							<div className="flex items-center justify-between gap-2 mb-1">
 								<div className="flex items-center gap-1 font-semibold text-foreground/80">
 									<User className="size-2.5 text-primary/70" />
 									{comment.author}
 								</div>
-								<span className="text-[9px] text-muted-foreground/45">
+								<span className="text-micro text-muted-foreground/45">
 									{formatDisplayDateTime(comment.createdAt)}
 								</span>
 							</div>
-							<p className="text-muted-foreground/90 whitespace-pre-line leading-relaxed text-[11px]">
+							<p className="text-muted-foreground/90 whitespace-pre-line leading-relaxed text-caption">
 								{comment.content}
 							</p>
 						</div>
@@ -100,13 +101,13 @@ export function LetterComments({
 
 
 					<div className="flex-1 flex gap-2 items-end">
-						<textarea
+						<Textarea
 							placeholder="为你写诗..."
 							value={content}
 							onChange={(e) => setContent(e.target.value)}
 							required
 							rows={1}
-							className="flex min-h-[28px] max-h-[60px] h-7 w-full rounded border border-input bg-background px-2.5 py-1 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+							className="flex min-h-[28px] max-h-[60px] h-7 w-full rounded border border-input bg-background px-2.5 py-1 text-caption outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
 							onKeyDown={(e) => {
 								if (e.key === "Enter" && !e.shiftKey) {
 									e.preventDefault();
@@ -129,7 +130,7 @@ export function LetterComments({
 					</div>
 				</div>
 				{error && (
-					<p className="text-[9px] text-destructive animate-in fade-in duration-150">
+					<p className="text-micro text-destructive animate-in fade-in duration-150">
 						{error}
 					</p>
 				)}

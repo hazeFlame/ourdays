@@ -84,7 +84,7 @@ function Countdown({ anniversaries }: { anniversaries: MemoryAnniversary[] }) {
 
 	return (
 		<div>
-			<p className="text-[11px] uppercase tracking-[0.28em] text-rose-200/80">
+			<p className="text-caption uppercase tracking-[0.28em] text-rose-200/80">
 				距离「{next.item.title}」
 			</p>
 			<div className="mt-4 flex items-start gap-2.5">
@@ -105,7 +105,7 @@ function Countdown({ anniversaries }: { anniversaries: MemoryAnniversary[] }) {
 							</AnimatePresence>
 							<span className="absolute inset-x-0 top-1/2 h-px bg-white/10" />
 						</div>
-						<p className="mt-1.5 text-[10px] tracking-[0.3em] text-white/50">{part.label}</p>
+						<p className="mt-1.5 text-micro tracking-[0.3em] text-white/50">{part.label}</p>
 					</div>
 				))}
 			</div>
@@ -230,7 +230,7 @@ export function Starlight({
 
 			<div className="memory-shell relative pb-56 pt-20 sm:pb-64 sm:pt-24">
 				<div className="mx-auto max-w-2xl text-center">
-					<p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.34em] text-rose-200/85">
+					<p className="inline-flex items-center gap-2 text-caption uppercase tracking-[0.34em] text-rose-200/85">
 						<Sparkles className="size-3.5" />
 						Starlight
 						<Sparkles className="size-3.5" />
@@ -254,7 +254,7 @@ export function Starlight({
 				<div className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3">
 					{/* Daily poem */}
 					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-night backdrop-blur-md">
-						<p className="text-[11px] uppercase tracking-[0.28em] text-rose-200/80">今日情诗</p>
+						<p className="text-caption uppercase tracking-[0.28em] text-rose-200/80">今日情诗</p>
 						<div className="mt-5 min-h-24">
 							<AnimatePresence mode="wait">
 								<motion.blockquote
@@ -288,7 +288,7 @@ export function Starlight({
 
 					{/* Tonight's moon + music box */}
 					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-night backdrop-blur-md">
-						<p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-rose-200/80">
+						<p className="inline-flex items-center gap-1.5 text-caption uppercase tracking-[0.28em] text-rose-200/80">
 							<MoonStar className="size-3.5" />
 							今晚的月亮
 						</p>
@@ -324,7 +324,7 @@ export function Starlight({
 
 				{/* Four seasons postcards (public photos from Pexels) */}
 				<div className="mx-auto mt-12 max-w-5xl">
-					<p className="text-center text-[11px] uppercase tracking-[0.34em] text-rose-200/80">
+					<p className="text-center text-caption uppercase tracking-[0.34em] text-rose-200/80">
 						四季明信片 · 每一季都想和你过
 					</p>
 					<div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -358,7 +358,7 @@ export function Starlight({
 							</motion.figure>
 						))}
 					</div>
-					<p className="mt-4 text-right text-[10px] text-white/35">氛围照片来自 Pexels</p>
+					<p className="mt-4 text-right text-micro text-white/35">氛围照片来自 Pexels</p>
 				</div>
 			</div>
 		</section>

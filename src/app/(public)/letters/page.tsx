@@ -1,4 +1,5 @@
 import { PageHero } from "@/components/effects/page-hero";
+import { CountBadge } from "@/components/brand";
 import { LettersFeed } from "@/components/letters/letters-feed";
 import { getPublicLettersPage } from "@/lib/content";
 
@@ -12,6 +13,7 @@ export default async function LettersPage() {
 	return (
 		<>
 			<PageHero
+				chapter="05"
 				effect="both"
 				imageAlt="夜空下升起的天灯"
 				imageId={625789}
@@ -19,12 +21,11 @@ export default async function LettersPage() {
 				line="写给彼此的话，一封一封存放在这里。路过的人，也可以留下一句祝福。"
 				title="留言 / 情书"
 			>
-				<p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-[11px] tracking-wide text-white backdrop-blur">
-					已收藏 {initialPage.total} 封
-				</p>
+				<CountBadge className="border-white/30 bg-white/10 text-white">已收藏 {initialPage.total} 封</CountBadge>
 			</PageHero>
 			<div className="memory-section">
 				<div className="memory-shell max-w-3xl">
+					<p aria-hidden className="mb-8 -rotate-1 font-hand text-base text-rose/80">慢慢读，都是写给你的 ↘</p>
 					<LettersFeed initialPage={initialPage} />
 				</div>
 			</div>
