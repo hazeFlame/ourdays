@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { isBirthdayMode } from "@/lib/birthday";
+
 type Petal = {
 	x: number;
 	y: number;
@@ -152,6 +154,7 @@ export function FallingPetals({ className }: { className?: string }) {
 		if (!ctx) return;
 
 		const season = currentSeason();
+		const birthday = isBirthdayMode();
 		const snowSprites = season === "winter" ? makeSnowflakeSprites(false) : [];
 		const snowSpritesSoft = season === "winter" ? makeSnowflakeSprites(true) : [];
 		let width = 0;
@@ -213,7 +216,18 @@ export function FallingPetals({ className }: { className?: string }) {
 			ctx.save();
 			ctx.translate(petal.x + swayX, petal.y);
 			ctx.rotate(petal.rotation);
-			if (season === "winter") {
+			if (birthday && petal.sprite % 3 === 0 && petal.depth >= 0.32) {
+				// Birthday: rose-gold hearts mixed into the snow.
+				const r = petal.size * 0.55;
+				ctx.fillStyle = petal.sprite % 2 === 0
+					? `rgba(217, 108, 130, ${petal.alpha})`
+					: `rgba(197, 168, 128, ${petal.alpha})`;
+				ctx.beginPath();
+				ctx.moveTo(0, r * 0.9);
+				ctx.bezierCurveTo(-r * 1.6, -r * 0.2, -r * 0.7, -r * 1.5, 0, -r * 0.55);
+				ctx.bezierCurveTo(r * 0.7, -r * 1.5, r * 1.6, -r * 0.2, 0, r * 0.9);
+				ctx.fill();
+			} else if (season === "winter") {
 				if (petal.depth < 0.32) {
 					// Distant snow: tiny soft grains, out of focus.
 					const radius = 0.8 + petal.depth * 3.2;

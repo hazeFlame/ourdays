@@ -1,6 +1,6 @@
 # ourdays 设计系统重构方案
 
-> 版本：v2.0 · 2026-12-17（方向已定稿）
+> 版本：v3.0 · 2026-12-17（P0–P4 已落地）
 > 范围：ourdays.love 全站（公开页 / 私密页 / 后台 / 登录）
 > 原则：先打地基、视觉零变化；地基稳了再谈换主题。她的生日（12 月 19 日）前只做零风险部分。
 
@@ -178,3 +178,14 @@ Three.js 爱心星系、雪花/花瓣 canvas、星空、八音盒属于「体验
 2. 星夜模式（深色）是跟随系统、手动切换，还是干脆全站常驻星夜风？
 3. 季节主题自动切换 accent，要不要？
 4. 组件预览页 `/design` 做不做（方便你以后看全站零件）？
+
+---
+
+## 9. 落地状态（2026-12-17）
+
+- **P0 令牌层** ✅ PR #5：品牌令牌进 `@theme`，硬编码品牌色清零（effects 粒子色豁免）。
+- **P1 组件层** ✅：input/textarea/label/dialog/tabs/skeleton/separator/tooltip/pagination（Base UI）；品牌组件 `src/components/brand`（Kicker/ChapterHeading/GlassPanel/GlowCard/Polaroid/CountBadge）；letters 分页与评论输入框已换组件。
+- **P2 杂志排版** ✅：Noto Serif SC 标题字体（系统宋体回退）；首页刊头式 hero（刊头线、超大宋体标题、竖排诗句）；公开页编号章节 01–05；卡片圆角 rounded-xl；小字收编 text-micro/text-caption（后台除外）；照片/情书页手账批注点缀。
+- **P3 生日模式** ✅：12 月 19 日（Asia/Shanghai）自动开启，`?birthday=preview` 可预览；hero 问候、雪花混玫瑰金爱心、八音盒生日旋律、送心爆发增强、点击打开的生日信（文案在 `src/lib/birthday-letter.ts`，可直接改）。开启前不渲染任何生日内容。
+- **P4 守卫** ✅：ESLint `no-restricted-syntax` 禁止组件代码硬编码品牌色十六进制（effects 豁免）。
+- 未做：星夜深色主题完善、季节主题、`/design` 组件预览页（后续可选）。

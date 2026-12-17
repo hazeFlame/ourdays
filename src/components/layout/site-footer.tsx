@@ -5,7 +5,7 @@ export function SiteFooter() {
         <p className="text-center text-xs tracking-wide text-muted-foreground/75 md:text-left">
           把相爱里的普通日子，认真存放在一个温柔的角落。
         </p>
-        <div className="text-[10px] tracking-widest text-muted-foreground/60 uppercase font-medium">
+        <div className="text-micro tracking-widest text-muted-foreground/60 uppercase font-medium">
           © {new Date().getFullYear()} OUR LITTLE UNIVERSE
         </div>
       </div>

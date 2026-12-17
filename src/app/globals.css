@@ -30,6 +30,8 @@
 	--text-caption: 0.6875rem;
 	--text-caption--line-height: 1.45;
 	--ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+	--font-serif: var(--font-noto-serif-sc, "Songti SC"), "STSong", "Noto Serif SC", "SimSun", serif;
+	--font-hand: "Kaiti SC", "STKaiti", "KaiTi", cursive;
 }
 
 
@@ -171,6 +173,12 @@
 
 	.memory-kicker {
 		@apply text-xs font-medium uppercase tracking-[0.28em] text-primary/80;
+	}
+
+	/* Vertical editorial text (magazine side notes / poems) */
+	.writing-vertical {
+		writing-mode: vertical-rl;
+		letter-spacing: 0.35em;
 	}
 
 	/* Slow, dreamy drift for decorative hero cards */

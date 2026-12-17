@@ -19,6 +19,7 @@ import { HeartBurst } from "@/components/effects/heart-burst";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SiteSettings } from "@/lib/content";
+import { useBirthdayMode } from "@/lib/birthday";
 
 export function HomeHero({
 	loveDays,
@@ -32,7 +33,8 @@ export function HomeHero({
 	const reduceMotion = useReducedMotion();
 	const season = currentSeason();
 	const SeasonIcon = { spring: Flower2, summer: Sun, autumn: Leaf, winter: Snowflake }[season];
-	const seasonGreeting = {
+	const birthday = useBirthdayMode();
+	const seasonGreeting = birthday ? "生日快乐，今天整片星空都是你的" : {
 		spring: "春天快乐，花开的时候想起你",
 		summer: "夏天快乐，萤火虫替我陪你",
 		autumn: "秋天快乐，落叶都是信",
@@ -78,7 +80,13 @@ export function HomeHero({
 			</div>
 			<FallingPetals className="absolute inset-0 h-full w-full" />
 
-			<div className="memory-shell relative grid min-h-[calc(100vh-4rem)] items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr]">
+			{/* Magazine masthead rule */}
+			<div className="memory-shell relative flex items-center justify-between gap-4 border-b border-ink/60 pt-8 pb-3 text-micro font-medium tracking-[0.3em] text-muted-foreground uppercase dark:border-paper/30">
+				<span>Our Days · 我们的情书</span>
+				<span className="hidden sm:inline">A magazine for two</span>
+				<span className="font-mono normal-case tracking-normal">No. {loveDays}</span>
+			</div>
+			<div className="memory-shell relative grid min-h-[calc(100vh-8rem)] items-center gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr]">
 				<motion.div
 					animate={{ opacity: 1, y: 0 }}
 					className="max-w-2xl space-y-8"
@@ -89,13 +97,13 @@ export function HomeHero({
 						<p className="memory-kicker text-shimmer w-fit text-xs font-medium uppercase tracking-[0.3em]">
 							{settings.coupleNames}
 						</p>
-						<p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-card/60 px-3 py-1 text-[11px] tracking-wider text-muted-foreground backdrop-blur">
+						<p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-card/60 px-3 py-1 text-caption tracking-wider text-muted-foreground backdrop-blur">
 							<SeasonIcon className="size-3.5 text-primary" />
 							{seasonGreeting}
 						</p>
 					</div>
 					<div className="space-y-4">
-						<h1 className="text-4xl font-light leading-[1.12] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+						<h1 className="font-serif text-[clamp(2.75rem,7vw,5.5rem)] font-light leading-[1.08] tracking-wide text-foreground">
 							{settings.heroTitle}
 						</h1>
 						<p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
@@ -150,7 +158,7 @@ export function HomeHero({
 						>
 							<div className="flex h-full flex-col justify-between rounded-sm border border-dashed border-border bg-background/30 p-5 transition-colors group-hover:border-primary/30">
 								<div className="space-y-4">
-									<p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/80">
+									<p className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-widest text-muted-foreground/80">
 										我们已经一起走过
 										<Heart className="animate-heartbeat size-3.5 text-rose" fill="currentColor" />
 									</p>
@@ -161,7 +169,7 @@ export function HomeHero({
 										<p className="text-xs font-medium tracking-wider text-muted-foreground">DAYS</p>
 									</div>
 								</div>
-								<div className="flex items-center justify-between border-t border-border/40 pt-4 text-[10px] font-medium tracking-wider text-primary/80">
+								<div className="flex items-center justify-between border-t border-border/40 pt-4 text-micro font-medium tracking-wider text-primary/80">
 									<span>ENTER BACKSTAGE</span>
 									<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
 								</div>
@@ -171,8 +179,11 @@ export function HomeHero({
 				</motion.div>
 			</div>
 
+			<p aria-hidden className="writing-vertical pointer-events-none absolute top-28 right-6 hidden font-serif text-sm text-muted-foreground/70 lg:block">
+				愿我如星君如月，夜夜流光相皎洁
+			</p>
 			<div className="pointer-events-none absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-muted-foreground/60 sm:flex">
-				<span className="text-[10px] tracking-[0.3em]">向下慢慢看</span>
+				<span className="text-micro tracking-[0.3em]">向下慢慢看</span>
 				<ChevronDown className="size-4 animate-bounce" />
 			</div>
 		</section>

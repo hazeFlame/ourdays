@@ -27,6 +27,8 @@ type PageHeroProps = {
 	/** 标题下方可放按钮等额外内容 */
 	children?: ReactNode;
 	className?: string;
+	/** 编号章节，如 "02" */
+	chapter?: string;
 };
 
 /**
@@ -42,6 +44,7 @@ export function PageHero({
 	effect = "petals",
 	children,
 	className,
+	chapter,
 }: PageHeroProps) {
 	return (
 		<section
@@ -72,10 +75,12 @@ export function PageHero({
 
 			<div className="memory-shell relative w-full pt-28 pb-14 sm:pb-16">
 				<Reveal>
-					<p className="text-xs font-medium tracking-[0.35em] text-white/75 uppercase">
+					<p className="flex items-center gap-3 text-xs font-medium tracking-[0.35em] text-white/75 uppercase">
+						{chapter ? <span className="font-mono text-rose-soft">{chapter}</span> : null}
+						<span className="h-px w-10 bg-white/40" aria-hidden />
 						{kicker}
 					</p>
-					<h1 className="mt-4 text-4xl font-light tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] sm:text-6xl">
+					<h1 className="mt-4 font-serif text-4xl font-light tracking-wide text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] sm:text-6xl">
 						{title}
 					</h1>
 					<p className="mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
@@ -85,7 +90,7 @@ export function PageHero({
 				</Reveal>
 			</div>
 
-			<p className="absolute right-4 bottom-3 text-[10px] tracking-wider text-white/45">
+			<p className="absolute right-4 bottom-3 text-micro tracking-wider text-white/45">
 				氛围照片来自 Pexels
 			</p>
 		</section>

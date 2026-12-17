@@ -10,6 +10,7 @@ export default async function PhotosPage() {
 	return (
 		<>
 			<PageHero
+				chapter="02"
 				effect="both"
 				imageAlt="极光下的山峦与夜空"
 				imageId={20681360}
@@ -24,6 +25,7 @@ export default async function PhotosPage() {
 
 			<div className="border-b border-border/40 pb-16 sm:pb-24">
 				<div className="memory-shell pt-10">
+					<p aria-hidden className="mb-6 rotate-[-1deg] font-hand text-base text-rose/80">这一页贴满了我们 ♡</p>
 					<PhotoGrid masonry photos={photos} />
 				</div>
 			</div>

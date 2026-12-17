@@ -471,7 +471,7 @@ export function HeartGalaxy({ images }: { images: GalaxyImage[] }) {
 				role="img"
 			/>
 			<div
-				className={`pointer-events-none absolute inset-x-0 bottom-1 flex flex-wrap items-center justify-center gap-2 text-[11px] text-white/70 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+				className={`pointer-events-none absolute inset-x-0 bottom-1 flex flex-wrap items-center justify-center gap-2 text-caption text-white/70 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
 			>
 				<span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 backdrop-blur">
 					<Hand className="size-3.5" />

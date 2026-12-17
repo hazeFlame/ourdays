@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Heart, PenLine } from "lucide-react";
 import { AnimatedNumber } from "@/components/effects/animated-number";
 import { Reveal } from "@/components/effects/reveal";
 import { HeartWall } from "@/components/home/heart-wall";
+import { BirthdayMode } from "@/components/home/birthday-mode";
 import { HomeHero } from "@/components/home/hero";
 import { Starlight } from "@/components/home/starlight";
 import { NextAnniversary } from "@/components/home/next-anniversary";
@@ -19,6 +20,7 @@ import {
 	getSiteSettings,
 } from "@/lib/content";
 import { buttonVariants } from "@/components/ui/button";
+import { ChapterHeading } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -36,11 +38,12 @@ export default async function Home() {
 	return (
 		<div>
 			<HomeHero loveDays={loveDays} settings={settings} />
+			<BirthdayMode />
 
 			<section className="memory-section">
 				<div className="memory-shell grid gap-6 md:grid-cols-3">
 					<Reveal>
-						<div className="flex h-full flex-col justify-between rounded-md border border-border/60 bg-card p-6 shadow-none transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-rose-soft">
+						<div className="flex h-full flex-col justify-between rounded-xl border border-border/60 bg-card p-6 shadow-none transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-rose-soft">
 							<Heart className="animate-heartbeat size-5 stroke-[1.5] text-rose" fill="currentColor" />
 							<div className="mt-6">
 								<p className="text-4xl font-light tracking-tight text-primary">
@@ -66,12 +69,7 @@ export default async function Home() {
 			<section className="memory-section bg-card/30 dark:bg-card/5">
 				<div className="memory-shell space-y-10">
 					<Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-						<div className="space-y-1">
-							<p className="memory-kicker">Photos</p>
-							<h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">
-								最近被收藏的瞬间
-							</h2>
-						</div>
+						<ChapterHeading index="01" en="Photos" zh="最近被收藏的瞬间" className="flex-1" />
 						<Link
 							className={cn(buttonVariants({ variant: "outline" }), "w-fit rounded-md text-xs tracking-wider border-border/70 hover:bg-muted/40 font-medium")}
 							href="/photos"
@@ -95,10 +93,7 @@ export default async function Home() {
 			<section className="memory-section">
 				<div className="memory-shell grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
 					<Reveal className="space-y-6">
-						<div className="space-y-1">
-							<p className="memory-kicker">Storyline</p>
-							<h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">我们的故事线</h2>
-						</div>
+						<ChapterHeading index="03" en="Storyline" zh="我们的故事线" />
 						<p className="text-sm leading-relaxed text-muted-foreground/90 max-w-md">
 							不是所有大事都需要被全世界知道，但我们可以把它们按时间排好，等以后慢慢回看。
 						</p>
@@ -114,10 +109,7 @@ export default async function Home() {
 			<section className="memory-section bg-secondary/20 dark:bg-card/2">
 				<div className="memory-shell grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
 					<Reveal className="space-y-6">
-						<div className="space-y-1">
-							<p className="memory-kicker">Letters</p>
-							<h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">留给彼此的话</h2>
-						</div>
+						<ChapterHeading index="04" en="Letters" zh="留给彼此的话" />
 						<p className="text-sm leading-relaxed text-muted-foreground/90 max-w-md">
 							公开的可以像花一样放在门口，私密的就放进后台，只给我们自己看。
 						</p>

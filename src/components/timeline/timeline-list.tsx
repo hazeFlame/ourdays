@@ -41,11 +41,11 @@ export function TimelineList({
 								</span>
 							)}
 							<div className="flex items-center gap-2 mt-0.5">
-								<span className="text-[10px] text-muted-foreground/70">
+								<span className="text-micro text-muted-foreground/70">
 									{formatDisplayDateTime(event.createdAt)}
 								</span>
 								{event.createdBy && (
-									<span className="text-[10px] text-muted-foreground/60 border-l pl-2 flex items-center gap-1">
+									<span className="text-micro text-muted-foreground/60 border-l pl-2 flex items-center gap-1">
 										<UserCircle2 className="size-3 text-muted-foreground/45" />
 										{event.createdBy}
 									</span>
@@ -76,7 +76,7 @@ export function TimelineList({
 						<span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose via-gold to-transparent opacity-40 transition duration-500 group-hover:opacity-100" />
 						<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
 							{/* 桌面端卡片内部的 地点和时间 展示栏：仅在桌端显示 */}
-							<div className="hidden sm:flex flex-wrap items-center gap-2.5 text-[10px] tracking-wider font-semibold text-muted-foreground uppercase mb-3">
+							<div className="hidden sm:flex flex-wrap items-center gap-2.5 text-micro tracking-wider font-semibold text-muted-foreground uppercase mb-3">
 								{event.location ? (
 									<span className="inline-flex items-center gap-1">
 										<MapPin className="size-3 text-primary/80" />
@@ -91,7 +91,7 @@ export function TimelineList({
 
 							<div className="flex items-start justify-between gap-2">
 								<h3 className="text-base font-semibold tracking-tight text-foreground leading-snug">{event.title}</h3>
-								<span className="rounded-sm bg-secondary px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase shrink-0 sm:hidden">
+								<span className="rounded-sm bg-secondary px-1.5 py-0.5 text-micro font-semibold tracking-wider text-muted-foreground uppercase shrink-0 sm:hidden">
 									{event.visibility === "private" ? "私密" : "公开"}
 								</span>
 							</div>
@@ -111,9 +111,9 @@ export function TimelineList({
 								if (albumPhotos.length === 0) return null;
 								return (
 									<div className="mt-4 space-y-2 border-t border-border/30 pt-3">
-										<p className="text-[10px] font-semibold text-primary/90 flex items-center gap-1.5 tracking-wider uppercase">
+										<p className="text-micro font-semibold text-primary/90 flex items-center gap-1.5 tracking-wider uppercase">
 											<span>关联相册：{albumTitle}</span>
-											<span className="rounded-sm bg-secondary px-1.5 py-0.5 font-semibold text-[9px] text-muted-foreground">
+											<span className="rounded-sm bg-secondary px-1.5 py-0.5 font-semibold text-micro text-muted-foreground">
 												{albumPhotos.length} 张照片
 											</span>
 										</p>
@@ -139,7 +139,7 @@ export function TimelineList({
 							})()}
 
 							{event.createdBy ? (
-								<p className="hidden sm:flex mt-4 items-center gap-1.5 text-[10px] tracking-wider text-muted-foreground/80 font-medium border-t border-border/30 pt-3">
+								<p className="hidden sm:flex mt-4 items-center gap-1.5 text-micro tracking-wider text-muted-foreground/80 font-medium border-t border-border/30 pt-3">
 									<UserCircle2 className="size-3 text-muted-foreground/60" />
 									由 {event.createdBy} 记录
 								</p>

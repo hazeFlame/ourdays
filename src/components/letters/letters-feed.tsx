@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, MailOpen } from "lucide-react";
+import { Loader2, MailOpen } from "lucide-react";
 
 import type { LettersPage } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { LetterCard } from "./letter-card";
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 
 /** Page numbers to show, with "…" gaps: 1 … 4 5 6 … 12 */
 function pageWindow(page: number, totalPages: number): (number | "…")[] {
@@ -28,8 +29,6 @@ function pageWindow(page: number, totalPages: number): (number | "…")[] {
 	return result;
 }
 
-const pageButtonClass =
-	"inline-flex size-9 items-center justify-center rounded-full border text-xs font-medium transition duration-300 disabled:pointer-events-none disabled:opacity-35";
 
 export function LettersFeed({ initialPage }: { initialPage: LettersPage }) {
 	const [data, setData] = useState<LettersPage>(initialPage);
@@ -100,73 +99,32 @@ export function LettersFeed({ initialPage }: { initialPage: LettersPage }) {
 			)}
 
 			{data.totalPages > 1 && (
-				<nav
-					aria-label="情书分页"
-					className="flex flex-col items-center gap-3 pt-2"
-				>
-					<div className="flex items-center gap-1.5">
-						<button
-							type="button"
-							aria-label="上一页"
-							disabled={isLoading || data.page <= 1}
-							onClick={() => goToPage(data.page - 1)}
-							className={cn(
-								pageButtonClass,
-								"border-border/70 text-muted-foreground hover:border-rose/60 hover:text-rose"
+				<div className="flex flex-col items-center gap-3 pt-2">
+					<Pagination aria-label="情书分页">
+						<PaginationContent>
+							<PaginationItem>
+								<PaginationPrevious disabled={isLoading || data.page <= 1} onClick={() => goToPage(data.page - 1)} />
+							</PaginationItem>
+							{pageWindow(data.page, data.totalPages).map((value, index) =>
+								value === "…" ? (
+									<PaginationItem key={`gap-${index}`}><PaginationEllipsis /></PaginationItem>
+								) : (
+									<PaginationItem key={value}>
+										<PaginationLink isActive={value === data.page} aria-label={`第 ${value} 页`} disabled={isLoading} onClick={() => goToPage(value)}>{value}</PaginationLink>
+									</PaginationItem>
+								)
 							)}
-						>
-							<ChevronLeft className="size-4" />
-						</button>
-
-						{pageWindow(data.page, data.totalPages).map((value, index) =>
-							value === "…" ? (
-								<span
-									key={`gap-${index}`}
-									className="inline-flex size-9 items-center justify-center text-xs text-muted-foreground/50"
-								>
-									…
-								</span>
-							) : (
-								<button
-									key={value}
-									type="button"
-									aria-label={`第 ${value} 页`}
-									aria-current={value === data.page ? "page" : undefined}
-									disabled={isLoading}
-									onClick={() => goToPage(value)}
-									className={cn(
-										pageButtonClass,
-										value === data.page
-											? "border-transparent bg-gradient-to-br from-rose-light to-rose text-white shadow-[0_10px_24px_-10px_rgba(217,108,130,0.8)]"
-											: "border-border/70 text-muted-foreground hover:border-rose/60 hover:text-rose"
-									)}
-								>
-									{value}
-								</button>
-							)
-						)}
-
-						<button
-							type="button"
-							aria-label="下一页"
-							disabled={isLoading || data.page >= data.totalPages}
-							onClick={() => goToPage(data.page + 1)}
-							className={cn(
-								pageButtonClass,
-								"border-border/70 text-muted-foreground hover:border-rose/60 hover:text-rose"
-							)}
-						>
-							{isLoading ? (
-								<Loader2 className="size-4 animate-spin text-rose" />
-							) : (
-								<ChevronRight className="size-4" />
-							)}
-						</button>
-					</div>
-					<p className="text-[11px] tracking-wide text-muted-foreground/60">
+							<PaginationItem>
+								<PaginationNext disabled={isLoading || data.page >= data.totalPages} onClick={() => goToPage(data.page + 1)}>
+									{isLoading ? <Loader2 className="size-4 animate-spin text-rose" /> : undefined}
+								</PaginationNext>
+							</PaginationItem>
+						</PaginationContent>
+					</Pagination>
+					<p className="text-caption tracking-wide text-muted-foreground/60">
 						共 {data.total} 封 · 第 {data.page} / {data.totalPages} 页
 					</p>
-				</nav>
+				</div>
 			)}
 		</div>
 	);

@@ -23,7 +23,7 @@ export function NextAnniversary({
 
 	if (!next) {
 		return (
-			<div className="h-full rounded-md border border-border/60 bg-card p-6">
+			<div className="h-full rounded-xl border border-border/60 bg-card p-6">
 				<p className="text-xs tracking-wider text-muted-foreground">还没有设置纪念日。</p>
 			</div>
 		);
@@ -38,20 +38,20 @@ export function NextAnniversary({
 	const showOriginalDate = isLunarAnniversaryType(next.item.type);
 
 	return (
-		<div className="group h-full rounded-md border border-border/60 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-rose-soft">
+		<div className="group h-full rounded-xl border border-border/60 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-rose-soft">
 			<div className="flex items-start gap-4">
 				<div className="relative grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-primary transition duration-300 group-hover:scale-110">
 					<span className="absolute inset-0 animate-ping rounded-md bg-primary/15 [animation-duration:2.6s]" />
 					<CalendarHeart className="relative size-5" />
 				</div>
 				<div className="min-w-0 space-y-2">
-					<p className="text-[10px] uppercase tracking-widest font-semibold text-muted-foreground/80">下一个纪念日</p>
+					<p className="text-micro uppercase tracking-widest font-semibold text-muted-foreground/80">下一个纪念日</p>
 					<h3 className="text-lg font-semibold tracking-tight text-foreground">{next.item.title}</h3>
 					<p className="text-xs text-muted-foreground font-medium">
 						{formatDisplayDate(next.nextDate)}，还有 <AnimatedNumber className="text-sm font-bold text-primary" value={daysLeft} /> 天
 					</p>
 					{showOriginalDate ? (
-						<p className="text-[10px] text-muted-foreground/70">
+						<p className="text-micro text-muted-foreground/70">
 							{formatAnniversaryDisplayDate(next.item.date, next.item.type)} · {getAnniversaryTypeLabel(next.item.type)}
 						</p>
 					) : null}

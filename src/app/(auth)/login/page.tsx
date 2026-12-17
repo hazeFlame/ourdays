@@ -39,7 +39,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <span className="animate-float-slow mx-auto grid size-12 place-items-center rounded-full bg-gradient-to-br from-rose to-gold text-white shadow-lg shadow-rose/50">
               <Heart className="animate-heartbeat size-5 fill-white" />
             </span>
-            <p className="text-[10px] tracking-[0.35em] text-white/65 uppercase">
+            <p className="text-micro tracking-[0.35em] text-white/65 uppercase">
               Welcome back
             </p>
             <h1 className="text-3xl font-light tracking-tight text-white">
@@ -53,7 +53,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <div className="[&_input]:border-white/30 [&_input]:bg-white/15 [&_input]:text-white [&_input]:placeholder:text-white/50 [&_input]:backdrop-blur-md [&_label]:text-white/90">
             <LoginForm callbackURL={callbackURL} />
           </div>
-          <p className="text-center text-[10px] tracking-wider text-white/45">
+          <p className="text-center text-micro tracking-wider text-white/45">
             氛围照片来自 Pexels
           </p>
         </div>
