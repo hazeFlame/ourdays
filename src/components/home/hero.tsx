@@ -89,8 +89,8 @@ export function HomeHero({
 					/>
 				)}
 				<div className="hero-aurora pointer-events-none absolute inset-0 opacity-60 mix-blend-screen" />
-				{/* 上下压暗：顶部托住 cover lines，底部托住压图大标题 */}
-				<div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
+				{/* 顶部压暗托住 cover lines；底部融进纸面，墨色大标题压图仍完整可读 */}
+				<div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.45),transparent_38%,transparent_62%,var(--background)_98%)]" />
 
 				{/* Cover lines：左上 */}
 				<motion.div {...fadeUp(0.15)} className="memory-shell absolute inset-x-0 top-0 pt-8 text-white">
@@ -113,11 +113,10 @@ export function HomeHero({
 				</p>
 			</div>
 
-			{/* ── 主标题：跨栏压住照片下沿 ─────────────────────
-			    mix-blend-difference：压在照片上反白、落到纸面上变墨色，
-			    所以不能包进带 transform/z-index 的容器，否则混合失效。 */}
+			{/* ── 主标题：跨栏压住照片下沿，墨色字 + 纸色光晕，
+			    照片底部已渐变融进纸面，上下两半都完整可读。 */}
 			<div className="memory-shell">
-				<h1 className="relative -mt-[0.58em] font-serif text-[clamp(4rem,11vw,9rem)] leading-[1.02] font-light tracking-[0.04em] text-white mix-blend-difference">
+				<h1 className="relative -mt-[0.58em] font-serif text-[clamp(4rem,11vw,9rem)] leading-[1.02] font-light tracking-[0.04em] text-ink [text-shadow:0_0_28px_var(--background),0_2px_10px_var(--background)] dark:text-paper">
 					{settings.heroTitle}
 				</h1>
 

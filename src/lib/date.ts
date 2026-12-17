@@ -209,6 +209,13 @@ export function isValidAnniversaryDate(value: string | null | undefined, type: s
 	return Boolean(parts.year && createShanghaiDate(parts.year, parts.month, parts.day));
 }
 
+/** 距离目标日还有几天：按上海时区日历日计算（今天=0，明天=1），全站统一口径。 */
+export function daysUntilDate(nextDate: Date | null, now = new Date()): number | null {
+	if (!nextDate) return null;
+	const diff = startOfShanghaiDay(nextDate).getTime() - startOfShanghaiDay(now).getTime();
+	return Math.max(0, Math.round(diff / DAY_IN_MS));
+}
+
 export function getNextAnniversaryDate(
 	value: string | null | undefined,
 	type: string | null | undefined,

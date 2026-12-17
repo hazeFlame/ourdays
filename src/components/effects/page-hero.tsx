@@ -61,7 +61,7 @@ export function PageHero({
 				src={pexelsImage(imageId, 1920)}
 			/>
 			{/* 渐变遮罩：压暗保证文字可读，底部融进页面背景 */}
-			<div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/25 to-background" />
+			<div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.5),rgba(0,0,0,0.28)_42%,rgba(0,0,0,0.62)_76%,rgba(0,0,0,0.72)_88%,var(--background)_100%)]" />
 			<div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/50 via-transparent to-transparent" />
 			{/* 玫瑰金光晕，呼应首页 aurora */}
 			<div className="hero-aurora pointer-events-none absolute inset-0 -z-10 opacity-60 mix-blend-screen" />
@@ -86,7 +86,7 @@ export function PageHero({
 			<div className="memory-shell relative w-full pt-32 pb-14 sm:pb-16">
 				<Reveal>
 					{/* 粗线 + kicker 行 */}
-					<p className="flex items-center gap-4 text-xs font-medium tracking-[0.4em] text-white/85 uppercase">
+					<p className="flex items-center gap-4 text-xs font-medium tracking-[0.4em] text-white uppercase [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
 						<span className="h-[3px] w-14 bg-white" aria-hidden />
 						{chapter ? (
 							<span className="font-mono tracking-[0.2em] text-rose-light">No. {chapter}</span>
@@ -98,14 +98,14 @@ export function PageHero({
 					<h1 className="mt-6 font-serif text-[clamp(3.5rem,9vw,7rem)] leading-[1.05] font-light tracking-[0.04em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] sm:ml-16">
 						{title}
 					</h1>
-					<p className="mt-7 max-w-xl border-l-[3px] border-rose-light pl-5 text-sm leading-relaxed text-white/90 sm:ml-16 sm:text-base">
+					<p className="mt-7 max-w-xl border-l-[3px] border-rose-light pl-5 text-sm leading-relaxed text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] sm:ml-16 sm:text-base">
 						{line}
 					</p>
 					{children ? <div className="mt-8 sm:ml-16">{children}</div> : null}
 				</Reveal>
 			</div>
 
-			<p className="absolute right-4 bottom-3 text-micro tracking-[0.25em] text-white/50 uppercase">
+			<p className="absolute right-4 bottom-3 bg-black/35 px-2 py-1 text-micro tracking-[0.25em] text-white/90 uppercase [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]">
 				氛围照片来自 Pexels
 			</p>
 		</section>
