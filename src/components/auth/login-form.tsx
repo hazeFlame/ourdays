@@ -1,9 +1,8 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { KeyRound } from "lucide-react";
+import { ArrowRight, KeyRound, Loader2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
 type LoginFormProps = {
@@ -16,6 +15,10 @@ function toFakeEmail(username: string): string {
 	return `${clean}@local.local`;
 }
 
+/**
+ * 登录表单：杂志订阅栏式排版 —— 编号小字标签、下划线输入框、
+ * 整行墨色按钮。逻辑与原来完全一致，只换版式。
+ */
 export function LoginForm({ callbackURL = "/" }: LoginFormProps) {
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
@@ -51,14 +54,23 @@ export function LoginForm({ callbackURL = "/" }: LoginFormProps) {
 	};
 
 	const inputClass =
-		"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+		"h-12 w-full border-0 border-b-2 border-foreground/25 bg-transparent px-0 font-serif text-lg tracking-wide outline-none transition-colors duration-300 placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground/50 focus:border-rose dark:border-paper/30";
 
 	return (
-		<div className="space-y-4">
-			<form className="space-y-3" onSubmit={handleSubmit}>
-				<div className="space-y-2">
-					<label className="text-sm font-medium" htmlFor="username">
+		<div>
+			<form className="space-y-9" onSubmit={handleSubmit}>
+				<div>
+					<label
+						className="flex items-baseline gap-3 text-micro font-semibold tracking-[0.4em] uppercase"
+						htmlFor="username"
+					>
+						<span className="font-mono font-normal tracking-normal text-rose">
+							01
+						</span>
 						用户名
+						<span className="font-normal tracking-[0.3em] text-muted-foreground">
+							Username
+						</span>
 					</label>
 					<input
 						autoComplete="username"
@@ -72,9 +84,18 @@ export function LoginForm({ callbackURL = "/" }: LoginFormProps) {
 					/>
 				</div>
 
-				<div className="space-y-2">
-					<label className="text-sm font-medium" htmlFor="password">
+				<div>
+					<label
+						className="flex items-baseline gap-3 text-micro font-semibold tracking-[0.4em] uppercase"
+						htmlFor="password"
+					>
+						<span className="font-mono font-normal tracking-normal text-rose">
+							02
+						</span>
 						密码
+						<span className="font-normal tracking-[0.3em] text-muted-foreground">
+							Password
+						</span>
 					</label>
 					<input
 						autoComplete="current-password"
@@ -89,13 +110,28 @@ export function LoginForm({ callbackURL = "/" }: LoginFormProps) {
 					/>
 				</div>
 
-				<Button className="w-full" disabled={isPending} type="submit">
-					<KeyRound className="size-4" />
-					{isPending ? "登录中..." : "登录"}
-				</Button>
+				<button
+					className="group flex h-13 w-full items-center justify-center gap-3 bg-foreground text-sm tracking-[0.6em] text-background transition-colors duration-500 hover:bg-rose hover:text-white disabled:pointer-events-none disabled:opacity-50"
+					disabled={isPending}
+					type="submit"
+				>
+					{isPending ? (
+						<Loader2 className="size-4 animate-spin" />
+					) : (
+						<KeyRound className="size-4" />
+					)}
+					{isPending ? "登录中…" : "登录"}
+					{isPending ? null : (
+						<ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+					)}
+				</button>
 			</form>
 
-			{error ? <p className="text-sm text-destructive">{error}</p> : null}
+			{error ? (
+				<p className="mt-6 border-l-2 border-destructive pl-3 text-sm text-destructive animate-in fade-in duration-150">
+					{error}
+				</p>
+			) : null}
 		</div>
 	);
 }

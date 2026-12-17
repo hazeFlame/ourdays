@@ -6,6 +6,23 @@ import { Heart, MapPin, UserCircle2, ChevronLeft, ChevronRight, X } from "lucide
 
 import type { MemoryTimelineEvent, MemoryPhoto } from "@/lib/content";
 import { formatDisplayDateTime } from "@/lib/date";
+import { cn } from "@/lib/utils";
+
+/** 把事件日期拆成年/月/日（Asia/Shanghai），供报纸式超大日期栏排版。 */
+function dateParts(value: Date | string) {
+	const date = value instanceof Date ? value : new Date(value);
+	if (Number.isNaN(date.getTime())) {
+		return { year: "····", month: "--", day: "--" };
+	}
+	const parts = new Intl.DateTimeFormat("en-US", {
+		day: "2-digit",
+		month: "2-digit",
+		timeZone: "Asia/Shanghai",
+		year: "numeric",
+	}).formatToParts(date);
+	const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "--";
+	return { year: pick("year"), month: pick("month"), day: pick("day") };
+}
 
 export function TimelineList({
 	events,
@@ -17,158 +34,195 @@ export function TimelineList({
 	const reduceMotion = useReducedMotion();
 	const [previewState, setPreviewState] = useState<{ photos: MemoryPhoto[]; index: number } | null>(null);
 
+	if (events.length === 0) {
+		return (
+			<div className="border-y-4 border-foreground py-16 text-center">
+				<p className="font-serif text-3xl font-light tracking-wide sm:text-4xl">这一版，还在等第一条新闻。</p>
+				<p aria-hidden className="mt-4 font-hand text-base text-rose/85">把我们的日子记下来吧 ♡</p>
+			</div>
+		);
+	}
+
 	return (
 		<>
-			<div className="relative flex flex-row overflow-x-auto gap-4 pb-4 sm:flex-col sm:space-y-6 sm:overflow-x-visible sm:pb-0 scroll-smooth">
-				{/* 发光渐变时间轴线：玫瑰到金色，带一层柔光晕染 */}
-				<div className="absolute top-2 left-[15px] hidden h-[calc(100%-1rem)] w-[3px] rounded-full bg-gradient-to-b from-rose via-gold to-transparent opacity-70 blur-[3px] sm:block" />
-				<div className="absolute top-2 left-4 hidden h-[calc(100%-1rem)] w-px bg-gradient-to-b from-rose via-gold to-transparent sm:block" />
-				{events.map((event, index) => (
-					<motion.article
-						className="relative w-[340px] max-w-[85vw] shrink-0 pl-0 sm:w-auto sm:shrink sm:pl-12"
-						initial={reduceMotion ? false : { opacity: 0, x: 32 }}
-						key={event.id}
-						transition={{ duration: 0.7, delay: Math.min(index, 4) * 0.1, ease: [0.22, 1, 0.36, 1] }}
-						viewport={{ once: true, margin: "-60px" }}
-						whileInView={{ opacity: 1, x: 0 }}
-					>
-						{/* 移动端顶部显示的 地点、时间和记录人 */}
-						<div className="flex flex-col items-center text-center text-xs text-muted-foreground mb-1.5 sm:hidden">
-							{event.location && (
-								<span className="inline-flex items-center gap-1 font-semibold text-foreground text-sm">
-									<MapPin className="size-3.5 text-primary" />
-									{event.location}
-								</span>
+			{/* 报纸年表：细线网格贯穿全表，左侧超大日期栏，条目如报纸新闻 */}
+			<div className="border-t-4 border-foreground">
+				<div aria-hidden className="mt-1 border-t border-foreground/60" />
+				{events.map((event, index) => {
+					const { year, month, day } = dateParts(event.eventDate);
+					const isNewYear = index === 0 || dateParts(events[index - 1].eventDate).year !== year;
+					const albumPhotos = (() => {
+						if (!photos || !event.photoId) return null;
+						const albumTitle = photos.find((p) => p.id === event.photoId)?.title;
+						if (!albumTitle) return null;
+						const album = photos.filter((p) => p.title === albumTitle);
+						return album.length > 0 ? { title: albumTitle, photos: album } : null;
+					})();
+
+					return (
+						<div key={event.id}>
+							{/* 年份分隔：超大年份数字横贯版面 */}
+							{isNewYear && (
+								<div className="relative flex items-end gap-4 overflow-hidden pt-14 pb-2 sm:gap-8">
+									<p
+										aria-hidden
+										className="font-serif text-[clamp(4.5rem,14vw,10rem)] leading-[0.85] font-light tracking-tight text-foreground/12 select-none"
+									>
+										{year}
+									</p>
+									<p className="pb-3 font-mono text-micro tracking-[0.35em] text-rose uppercase sm:pb-5">
+										Anno {year}
+										<span aria-hidden className="mt-2 block h-px w-16 bg-rose/60 sm:w-24" />
+									</p>
+									<p
+										aria-hidden
+										className="writing-vertical absolute top-14 right-0 hidden font-serif text-sm text-muted-foreground/60 lg:block"
+									>
+										这一年的我们
+									</p>
+								</div>
 							)}
-							<div className="flex items-center gap-2 mt-0.5">
-								<span className="text-micro text-muted-foreground/70">
-									{formatDisplayDateTime(event.createdAt)}
-								</span>
-								{event.createdBy && (
-									<span className="text-micro text-muted-foreground/60 border-l pl-2 flex items-center gap-1">
-										<UserCircle2 className="size-3 text-muted-foreground/45" />
-										{event.createdBy}
-									</span>
-								)}
-							</div>
-						</div>
 
-						{/* 移动端横排拼接时间轴线及小圆点 */}
-						<div className="relative flex items-center justify-center h-8 mb-2 sm:hidden">
-							{/* 左半段线：第一张卡片不显示 */}
-							{index > 0 && <div className="absolute left-0 right-1/2 top-1/2 h-px bg-gradient-to-r from-transparent via-gold/70 to-rose/80" />}
-							{/* 右半段线：最后一张卡片不显示 */}
-							{index < events.length - 1 && <div className="absolute left-1/2 right-0 top-1/2 h-px bg-gradient-to-r from-rose/80 via-gold/70 to-transparent" />}
-							{/* 圆心 */}
-							<div className="z-10 grid size-6 place-items-center rounded-full border border-rose/40 bg-background shadow-rose-glow">
-								<Heart className="size-3 fill-rose text-rose" />
-							</div>
-						</div>
+							<motion.article
+								className="group grid grid-cols-[4.75rem_1fr] border-t border-foreground/25 sm:grid-cols-[9rem_1fr] lg:grid-cols-[12rem_1fr]"
+								initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+								transition={{ duration: 0.7, delay: Math.min(index, 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+								viewport={{ once: true, margin: "-60px" }}
+								whileInView={{ opacity: 1, y: 0 }}
+							>
+								{/* 左侧日期栏：月.日 超大字 + 年份小字，竖线与正文分隔 */}
+								<div className="relative border-r border-foreground/25 py-7 pr-4 sm:py-10 sm:pr-7">
+									<p className="font-serif text-4xl leading-none font-light tracking-tight tabular-nums sm:text-6xl lg:text-7xl">
+										{month}
+										<span className="text-rose">.</span>
+										{day}
+									</p>
+									<p className="mt-3 font-mono text-micro tracking-[0.3em] text-muted-foreground tabular-nums">
+										{year}
+									</p>
+									<p className="mt-1 font-mono text-micro tracking-[0.3em] text-muted-foreground/60 uppercase">
+										No. {String(index + 1).padStart(2, "0")}
+									</p>
+									<Heart
+										aria-hidden
+										className="animate-heartbeat absolute top-8 -right-[7px] size-3.5 fill-rose text-rose sm:top-11"
+									/>
+								</div>
 
-						{/* 桌面端直立时间轴圆点：仅在桌端显示 */}
-						<div className="absolute left-0 top-1.5 hidden size-8 place-items-center rounded-full border border-rose/40 bg-background shadow-[0_0_18px_rgba(217,108,130,0.5)] sm:grid">
-							<span className="absolute size-3 animate-ping rounded-full bg-rose/30 [animation-duration:2.8s]" />
-							<Heart className="animate-heartbeat relative size-3.5 fill-rose text-rose" />
-						</div>
-
-						<div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 transition duration-500 hover:-translate-y-1 hover:border-rose/50 hover:shadow-[0_24px_48px_-20px_rgba(217,108,130,0.5)]">
-						{/* 卡片顶部玫瑰金渐变线，悬停时亮起 */}
-						<span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose via-gold to-transparent opacity-40 transition duration-500 group-hover:opacity-100" />
-						<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
-							{/* 桌面端卡片内部的 地点和时间 展示栏：仅在桌端显示 */}
-							<div className="hidden sm:flex flex-wrap items-center gap-2.5 text-micro tracking-wider font-semibold text-muted-foreground uppercase mb-3">
-								{event.location ? (
-									<span className="inline-flex items-center gap-1">
-										<MapPin className="size-3 text-primary/80" />
-										{event.location}
-									</span>
-								) : null}
-								<span className="rounded-sm bg-secondary px-1.5 py-0.5">
-									{event.visibility === "private" ? "私密" : "公开"}
-								</span>
-								<span className="text-muted-foreground/60 font-medium lowercase">记录于 {formatDisplayDateTime(event.createdAt)}</span>
-							</div>
-
-							<div className="flex items-start justify-between gap-2">
-								<h3 className="text-base font-semibold tracking-tight text-foreground leading-snug">{event.title}</h3>
-								<span className="rounded-sm bg-secondary px-1.5 py-0.5 text-micro font-semibold tracking-wider text-muted-foreground uppercase shrink-0 sm:hidden">
-									{event.visibility === "private" ? "私密" : "公开"}
-								</span>
-							</div>
-
-							{event.description ? (
-								<p className="mt-3 text-xs leading-relaxed text-muted-foreground/90 whitespace-pre-line">
-									{event.description}
-								</p>
-							) : null}
-
-							{/* 关联的主题相册缩略图列表 */}
-							{photos && event.photoId && (() => {
-								const targetPhoto = photos.find((p) => p.id === event.photoId);
-								const albumTitle = targetPhoto?.title;
-								if (!albumTitle) return null;
-								const albumPhotos = photos.filter((p) => p.title === albumTitle);
-								if (albumPhotos.length === 0) return null;
-								return (
-									<div className="mt-4 space-y-2 border-t border-border/30 pt-3">
-										<p className="text-micro font-semibold text-primary/90 flex items-center gap-1.5 tracking-wider uppercase">
-											<span>关联相册：{albumTitle}</span>
-											<span className="rounded-sm bg-secondary px-1.5 py-0.5 font-semibold text-micro text-muted-foreground">
-												{albumPhotos.length} 张照片
+								{/* 报纸条目：眉题行 / 大标题 / 双栏正文 / 错位小图 */}
+								<div className="min-w-0 py-7 pl-5 sm:py-10 sm:pl-9">
+									<div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-micro tracking-[0.25em] text-muted-foreground uppercase">
+										{event.location ? (
+											<span className="inline-flex items-center gap-1 text-foreground/80">
+												<MapPin className="size-3 text-rose" />
+												{event.location}
 											</span>
-										</p>
-										<div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-											{albumPhotos.map((photo, pIdx) => (
-												<button
-													key={photo.id}
-													className="relative size-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted transition hover:opacity-90 active:scale-[0.96]"
-													onClick={() => setPreviewState({ photos: albumPhotos, index: pIdx })}
-													type="button"
-												>
-													{/* eslint-disable-next-line @next/next/no-img-element */}
-													<img
-														alt={photo.title}
-														className="h-full w-full object-cover"
-														src={photo.thumbnailUrl ?? photo.url ?? ""}
-													/>
-												</button>
-											))}
-										</div>
+										) : null}
+										<span className="border border-foreground/30 px-1.5 py-0.5">
+											{event.visibility === "private" ? "私密" : "公开"}
+										</span>
+										<span className="normal-case tracking-wider text-muted-foreground/70">
+											记录于 {formatDisplayDateTime(event.createdAt)}
+										</span>
 									</div>
-								);
-							})()}
 
-							{event.createdBy ? (
-								<p className="hidden sm:flex mt-4 items-center gap-1.5 text-micro tracking-wider text-muted-foreground/80 font-medium border-t border-border/30 pt-3">
-									<UserCircle2 className="size-3 text-muted-foreground/60" />
-									由 {event.createdBy} 记录
-								</p>
-							) : null}
+									<h3 className="mt-4 font-serif text-3xl leading-tight font-light tracking-wide text-balance transition-colors duration-500 group-hover:text-rose-deep sm:text-4xl lg:text-5xl dark:group-hover:text-rose">
+										{event.title}
+									</h3>
+
+									{event.description ? (
+										<p className="mt-5 max-w-3xl text-sm leading-[2] whitespace-pre-line text-justify text-foreground/75 [column-gap:2.5rem] [column-rule:1px_solid_var(--border)] lg:columns-2">
+											{event.description}
+										</p>
+									) : null}
+
+									{/* 关联相册：小图错位叠放，像剪报上贴的照片 */}
+									{albumPhotos && (
+										<div className="mt-7">
+											<p className="flex flex-wrap items-baseline gap-x-3 font-mono text-micro tracking-[0.25em] text-rose uppercase">
+												<span>关联相册 — {albumPhotos.title}</span>
+												<span className="text-muted-foreground/70">
+													{albumPhotos.photos.length} 张照片
+												</span>
+											</p>
+											<div className="mt-4 flex flex-wrap items-start pb-3">
+												{albumPhotos.photos.map((photo, pIdx) => (
+													<button
+														className={cn(
+															"relative -ml-3 shrink-0 border border-border bg-white p-1 shadow-lift transition duration-500 first:ml-0 hover:z-10 hover:rotate-0 hover:scale-105 active:scale-[0.97] dark:bg-card",
+															pIdx % 3 === 0 && "-rotate-3 translate-y-1",
+															pIdx % 3 === 1 && "rotate-2",
+															pIdx % 3 === 2 && "-rotate-1 translate-y-2",
+														)}
+														key={photo.id}
+														onClick={() =>
+															setPreviewState({ photos: albumPhotos.photos, index: pIdx })
+														}
+														type="button"
+													>
+														{/* eslint-disable-next-line @next/next/no-img-element */}
+														<img
+															alt={photo.title}
+															className="size-20 object-cover sm:size-24"
+															loading="lazy"
+															src={photo.thumbnailUrl ?? photo.url ?? ""}
+														/>
+													</button>
+												))}
+											</div>
+										</div>
+									)}
+
+									{event.createdBy ? (
+										<p className="mt-6 flex items-center gap-1.5 border-t border-border pt-3 font-mono text-micro tracking-[0.25em] text-muted-foreground/80 uppercase">
+											<UserCircle2 className="size-3.5 text-muted-foreground/60" />
+											由 {event.createdBy} 记录
+										</p>
+									) : null}
+								</div>
+							</motion.article>
 						</div>
-					</motion.article>
-				))}
+					);
+				})}
+				<div aria-hidden className="border-t border-foreground/60" />
+				<div aria-hidden className="mt-1 border-t-4 border-foreground" />
+				<p className="flex items-baseline justify-between pt-4 font-mono text-micro tracking-[0.35em] text-muted-foreground uppercase">
+					<span>End of chronicle</span>
+					<span aria-hidden className="font-hand text-base tracking-normal text-rose/85 normal-case">
+						明天继续写 ♡
+					</span>
+				</p>
 			</div>
 
 			{/* 大图放大预览 Modal */}
 			{previewState && (
 				<div
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+					className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
 					onClick={(e) => { if (e.target === e.currentTarget) setPreviewState(null); }}
 				>
 					<button
-						className="absolute right-4 top-4 text-white hover:text-white/80 z-50"
+						className="absolute top-4 right-4 z-50 text-white transition hover:text-rose"
 						onClick={() => setPreviewState(null)}
 						type="button"
 					>
-						<X className="size-6" />
+						<X className="size-7" />
+						<span className="sr-only">关闭</span>
 					</button>
+					<p
+						aria-hidden
+						className="absolute top-5 left-6 font-serif text-5xl font-light text-white/35 tabular-nums select-none"
+					>
+						{String(previewState.index + 1).padStart(2, "0")}
+						<span className="text-2xl text-white/25">
+							{" "}/ {String(previewState.photos.length).padStart(2, "0")}
+						</span>
+					</p>
 
-					{/* 左右切换 */}
-					<div className="relative flex items-center justify-center w-full max-w-4xl max-h-[80vh]">
+					<div className="relative flex max-h-[80vh] w-full max-w-4xl items-center justify-center">
 						{previewState.photos.length > 1 && (
 							<>
 								<button
-									className="absolute left-2 z-10 grid size-10 place-items-center rounded-full bg-black/40 text-white hover:bg-black/60 transition active:scale-95"
+									className="absolute left-2 z-10 grid size-11 place-items-center border border-white/35 text-white transition hover:bg-white/15 active:scale-95"
 									onClick={() => setPreviewState({
 										...previewState,
 										index: (previewState.index - 1 + previewState.photos.length) % previewState.photos.length
@@ -178,7 +232,7 @@ export function TimelineList({
 									<ChevronLeft className="size-6" />
 								</button>
 								<button
-									className="absolute right-2 z-10 grid size-10 place-items-center rounded-full bg-black/40 text-white hover:bg-black/60 transition active:scale-95"
+									className="absolute right-2 z-10 grid size-11 place-items-center border border-white/35 text-white transition hover:bg-white/15 active:scale-95"
 									onClick={() => setPreviewState({
 										...previewState,
 										index: (previewState.index + 1) % previewState.photos.length
@@ -190,22 +244,19 @@ export function TimelineList({
 							</>
 						)}
 
-						{/* 大图 */}
 						{/* eslint-disable-next-line @next/next/no-img-element */}
 						<img
 							alt={previewState.photos[previewState.index].title}
-							className="max-w-full max-h-[75vh] object-contain rounded-lg shadow-lg select-none"
+							className="max-h-[75vh] max-w-full object-contain shadow-night select-none"
 							src={previewState.photos[previewState.index].url ?? ""}
 						/>
 					</div>
 
-					{/* 描述信息 */}
-					<div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-center text-white space-y-1 bg-black/45 px-4 py-2 rounded-xl backdrop-blur-md">
-						<p className="text-sm font-medium">{previewState.photos[previewState.index].title}</p>
+					<div className="absolute bottom-6 left-1/2 w-max max-w-[92vw] -translate-x-1/2 border-t-2 border-rose bg-black/55 px-5 py-3 text-center text-white backdrop-blur-md">
+						<p className="font-serif text-lg font-light tracking-wide">{previewState.photos[previewState.index].title}</p>
 						{previewState.photos[previewState.index].description && (
-							<p className="text-xs text-white/70 max-w-[280px] sm:max-w-md line-clamp-2">{previewState.photos[previewState.index].description}</p>
+							<p className="mt-1 line-clamp-2 max-w-md text-xs text-white/70">{previewState.photos[previewState.index].description}</p>
 						)}
-						<p className="text-xs text-white/50">{previewState.index + 1} / {previewState.photos.length}</p>
 					</div>
 				</div>
 			)}

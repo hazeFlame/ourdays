@@ -8,12 +8,13 @@ import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 import type { MemoryPhoto } from "@/lib/content";
 import { formatDisplayDate, formatDisplayDateTime } from "@/lib/date";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const fallbackGradients = [
-	"from-[#EFECE6] to-[#D9D4C7]",
-	"from-[#EAE6DF] via-[#DFDCD5] to-[#C8C2B7]",
-	"from-[#F2EDE4] to-[#E3D9C8]",
-	"from-[#EAEAEA] to-[#CCCCCC]",
+	"from-rose/50 via-gold/40 to-night-700",
+	"from-gold/50 via-rose/35 to-night-800",
+	"from-night-700 via-rose/40 to-gold/50",
+	"from-rose/35 via-night-800 to-gold/45",
 ];
 
 type PhotoGroup = {
@@ -43,9 +44,9 @@ function PhotoTile({
 		return (
 			<Image
 				alt={photo.title}
-				className="h-full w-full object-cover transition duration-[1200ms] ease-out group-hover:scale-110"
+				className="h-full w-full object-cover transition duration-[1400ms] ease-out group-hover:scale-[1.06]"
 				fill
-				sizes="(min-width: 1024px) 20vw, (min-width: 640px) 25vw, 50vw"
+				sizes="(min-width: 1024px) 55vw, (min-width: 640px) 50vw, 100vw"
 				src={url}
 				unoptimized
 			/>
@@ -58,13 +59,25 @@ function PhotoTile({
 	);
 }
 
-const masonryAspects = [
-	"aspect-[4/5]",
-	"aspect-[4/3]",
-	"aspect-[3/4]",
-	"aspect-square",
-	"aspect-[4/5]",
-	"aspect-[16/11]",
+/**
+ * 画廊拼贴节奏（相册页）：12 栏不对称网格，
+ * 大小跨度与纵向偏移交替，照片贴齐视口边缘出血。
+ */
+const galleryPattern = [
+	{ span: "sm:col-span-7", aspect: "aspect-[16/11]", offset: "" },
+	{ span: "sm:col-span-5", aspect: "aspect-[4/5]", offset: "sm:mt-28" },
+	{ span: "sm:col-span-4", aspect: "aspect-[3/4]", offset: "sm:-mt-10" },
+	{ span: "sm:col-span-8", aspect: "aspect-[16/10]", offset: "sm:mt-16" },
+	{ span: "sm:col-span-5", aspect: "aspect-[4/5]", offset: "" },
+	{ span: "sm:col-span-7", aspect: "aspect-[16/11]", offset: "sm:mt-24" },
+];
+
+/** 首页/私密页的编辑式网格：同样不对称，但收在版心内。 */
+const editorialPattern = [
+	{ span: "sm:col-span-7", aspect: "aspect-[16/11]", offset: "" },
+	{ span: "sm:col-span-5", aspect: "aspect-[4/5]", offset: "sm:mt-14" },
+	{ span: "sm:col-span-5", aspect: "aspect-[4/5]", offset: "" },
+	{ span: "sm:col-span-7", aspect: "aspect-[16/11]", offset: "sm:mt-14" },
 ];
 
 function AlbumCover({
@@ -89,7 +102,7 @@ function AlbumCover({
 
 	if (count === 2) {
 		return (
-			<div className={`relative ${aspectClass} grid grid-cols-2 gap-0.5 overflow-hidden bg-border/40`}>
+			<div className={`relative ${aspectClass} grid grid-cols-2 gap-1 overflow-hidden bg-background`}>
 				{photos.slice(0, 2).map((p, i) => (
 					<div className="relative overflow-hidden bg-secondary" key={p.id}>
 						<PhotoTile fallbackIndex={fallbackIndex + i} photo={p} />
@@ -101,7 +114,7 @@ function AlbumCover({
 
 	if (count === 3) {
 		return (
-			<div className={`relative ${aspectClass} grid grid-cols-2 gap-0.5 overflow-hidden bg-border/40`}>
+			<div className={`relative ${aspectClass} grid grid-cols-2 gap-1 overflow-hidden bg-background`}>
 				<div className="relative row-span-2 overflow-hidden bg-secondary">
 					<PhotoTile fallbackIndex={fallbackIndex} photo={photos[0]} />
 				</div>
@@ -119,12 +132,12 @@ function AlbumCover({
 	const tiles = photos.slice(0, 4);
 	const extra = count - 4;
 	return (
-		<div className={`relative ${aspectClass} grid grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden bg-border/40`}>
+		<div className={`relative ${aspectClass} grid grid-cols-2 grid-rows-2 gap-1 overflow-hidden bg-background`}>
 			{tiles.map((p, i) => (
 				<div className="relative overflow-hidden bg-secondary" key={p.id}>
 					<PhotoTile fallbackIndex={fallbackIndex + i} photo={p} />
 					{i === 3 && extra > 0 && (
-						<div className="absolute inset-0 flex items-center justify-center bg-black/60 text-base font-semibold text-white">
+						<div className="absolute inset-0 flex items-center justify-center bg-black/60 font-serif text-3xl font-light text-white">
 							+{extra}
 						</div>
 					)}
@@ -141,7 +154,7 @@ export function PhotoGrid({
 }: {
 	photos: MemoryPhoto[];
 	maxGroups?: number;
-	/** 瀑布流错落排版（相册页专用） */
+	/** 画廊拼贴排版（相册页专用）：全宽出血 + 不对称错位网格 */
 	masonry?: boolean;
 }) {
 	const reduceMotion = useReducedMotion();
@@ -166,58 +179,95 @@ export function PhotoGrid({
 	const next = () =>
 		setPhotoIndex((i) => (i + 1) % selectedGroup!.photos.length);
 
+	if (visibleGroups.length === 0) {
+		return (
+			<div className="border-y-4 border-foreground py-16 text-center">
+				<p className="font-serif text-3xl font-light tracking-wide sm:text-4xl">墙面还空着，等第一张照片。</p>
+				<p aria-hidden className="mt-4 font-hand text-base text-rose/85">把我们贴上来吧 ♡</p>
+			</div>
+		);
+	}
+
 	return (
 		<>
 			<div
 				className={
 					masonry
-						? "columns-1 gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6"
-						: "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+						? // 突破版心：整幅拼贴贴齐视口左右边缘出血
+							"relative left-1/2 grid w-screen -translate-x-1/2 gap-x-2 gap-y-20 sm:grid-cols-12 sm:gap-x-3"
+						: "grid gap-x-8 gap-y-16 sm:grid-cols-12"
 				}
 			>
 				{visibleGroups.map((group, index) => {
 					const cover = group.photos[0];
+					const pattern = masonry
+						? galleryPattern[index % galleryPattern.length]
+						: editorialPattern[index % editorialPattern.length];
+					const number = String(index + 1).padStart(2, "0");
 					return (
 						<motion.button
-							className={`group relative overflow-hidden rounded-2xl border border-border/60 bg-card text-left transition duration-500 hover:-translate-y-1.5 hover:border-rose/60 hover:shadow-[0_28px_56px_-20px_rgba(217,108,130,0.55)] ${masonry ? "block w-full break-inside-avoid" : ""}`}
-							initial={reduceMotion ? false : { opacity: 0, y: 36, rotate: index % 2 === 0 ? -1.2 : 1.2 }}
+							className={cn(
+								"group relative block w-full text-left",
+								pattern.span,
+								pattern.offset,
+							)}
+							initial={reduceMotion ? false : { opacity: 0, y: 44 }}
 							key={group.title}
 							onClick={() => openGroup(group)}
-							transition={{ duration: 0.75, delay: (index % 3) * 0.12, ease: [0.22, 1, 0.36, 1] }}
+							transition={{ duration: 0.8, delay: (index % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
 							type="button"
 							viewport={{ once: true, margin: "-60px" }}
-							whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+							whileInView={{ opacity: 1, y: 0 }}
 						>
-							<AlbumCover
-								aspectClass={
-									masonry
-										? masonryAspects[index % masonryAspects.length]
-										: undefined
-								}
-								fallbackIndex={index}
-								group={group}
-							/>
-							{/* 悬停时底部浮起的玫瑰光晕 */}
-							<span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-rose/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
-							<span className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[130%]" />
-							<div className="space-y-2.5 p-5">
-								<div className="flex items-center justify-between gap-3">
-									<h3 className="font-semibold text-sm tracking-tight text-foreground">{group.title}</h3>
-									<span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-micro tracking-wider font-semibold text-muted-foreground uppercase">
-										{cover.visibility === "private" ? "私密" : "公开"}
+							<div className="relative">
+								<AlbumCover
+									aspectClass={pattern.aspect}
+									fallbackIndex={index}
+									group={group}
+								/>
+								{/* 超大编号压在照片左上角 */}
+								<span
+									aria-hidden
+									className="pointer-events-none absolute -top-7 left-3 z-10 font-serif text-7xl leading-none font-light text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.55)] select-none sm:-top-9 sm:left-5 sm:text-8xl"
+								>
+									{number}
+								</span>
+								{/* 手写批注点缀 */}
+								{index % 3 === 1 && (
+									<span
+										aria-hidden
+										className="absolute right-4 bottom-4 z-10 -rotate-3 bg-background/85 px-2.5 py-1 font-hand text-base text-rose backdrop-blur-sm"
+									>
+										这一张，舍不得删 ♡
 									</span>
+								)}
+								<span className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/35 to-transparent opacity-0 transition duration-700 group-hover:opacity-100" />
+							</div>
+
+							{/* 标题牌错位压住照片下缘 */}
+							<div className={cn("relative z-10", masonry ? "px-6 sm:px-8" : "px-0")}>
+								<div className="-mt-9 w-fit max-w-full border-t-4 border-rose bg-background/95 px-4 py-3 backdrop-blur-sm transition duration-500 group-hover:-translate-y-1 sm:-mt-11 sm:px-5">
+									<h3 className="font-serif text-2xl leading-tight font-light tracking-wide text-balance sm:text-3xl">
+										{group.title}
+									</h3>
 								</div>
-								<p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground/80">
+								<p className="mt-4 line-clamp-2 max-w-md text-sm leading-relaxed text-muted-foreground">
 									{cover.description || "这个相册还在等一句说明。"}
 								</p>
-								<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-micro tracking-wide text-muted-foreground/60 border-t border-border/30 pt-3">
+								<div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-foreground/30 pt-3 font-mono text-micro tracking-[0.25em] text-muted-foreground uppercase">
+									<span className="text-rose">No. {number}</span>
+									<span>
+										{group.photos.length} 张 · {cover.visibility === "private" ? "私密" : "公开"}
+									</span>
 									{cover.location ? (
 										<span className="inline-flex items-center gap-1">
-											<MapPin className="size-3 text-primary/80" />
+											<MapPin className="size-3 text-rose" />
 											{cover.location}
 										</span>
 									) : null}
-									<span>{formatDisplayDate(cover.createdAt)}</span>
+									<span className="tracking-wider normal-case">
+										{formatDisplayDate(cover.createdAt)}
+									</span>
 								</div>
 							</div>
 						</motion.button>
@@ -227,20 +277,30 @@ export function PhotoGrid({
 
 			{selectedGroup ? (
 				<div
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs animate-in fade-in duration-200"
+					className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs animate-in fade-in duration-200"
 					onClick={(e) => { if (e.target === e.currentTarget) closeGroup(); }}
 				>
-					<div className="flex h-full max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-md bg-background shadow-2xl border border-border/40">
-						{/* Header */}
-						<div className="flex shrink-0 items-center justify-between border-b border-border/40 px-5 py-4">
-							<div className="space-y-0.5">
-								<h2 className="font-semibold tracking-tight text-foreground text-sm">{selectedGroup.title}</h2>
-								<p className="text-micro tracking-widest text-muted-foreground font-medium uppercase">
-									{photoIndex + 1} / {selectedGroup.photos.length} PHOTOS
+					<div className="flex h-full max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden bg-background shadow-night">
+						{/* Header：粗线 + 超大编号 */}
+						<div className="flex shrink-0 items-end justify-between gap-4 border-b-4 border-foreground px-5 py-4 sm:px-7">
+							<div className="flex items-end gap-4">
+								<p
+									aria-hidden
+									className="font-serif text-5xl leading-none font-light text-rose tabular-nums"
+								>
+									{String(photoIndex + 1).padStart(2, "0")}
 								</p>
+								<div className="space-y-1 pb-0.5">
+									<h2 className="font-serif text-xl leading-tight font-light tracking-wide text-foreground sm:text-2xl">
+										{selectedGroup.title}
+									</h2>
+									<p className="font-mono text-micro tracking-[0.3em] text-muted-foreground uppercase">
+										{photoIndex + 1} / {selectedGroup.photos.length} Photos
+									</p>
+								</div>
 							</div>
-							<Button onClick={closeGroup} size="icon" type="button" variant="ghost" className="rounded-md size-7">
-								<X className="size-4" />
+							<Button onClick={closeGroup} size="icon" type="button" variant="ghost" className="size-9 shrink-0 rounded-none">
+								<X className="size-5" />
 								<span className="sr-only">关闭</span>
 							</Button>
 						</div>
@@ -252,11 +312,12 @@ export function PhotoGrid({
 									const thumbUrl = p.thumbnailUrl ?? p.url;
 									return (
 										<button
-											className={`relative size-14 shrink-0 overflow-hidden rounded-md border-2 transition ${
+											className={cn(
+												"relative size-14 shrink-0 overflow-hidden border-2 transition",
 												i === photoIndex
-													? "border-primary"
-													: "border-transparent opacity-50 hover:opacity-80"
-											}`}
+													? "border-rose"
+													: "border-transparent opacity-50 hover:opacity-80",
+											)}
 											key={p.id}
 											onClick={() => setPhotoIndex(i)}
 											type="button"
@@ -286,12 +347,12 @@ export function PhotoGrid({
 									alt={selectedGroup.photos[photoIndex].title}
 									className="h-full w-full object-contain"
 									fill
-									sizes="(min-width: 768px) 768px, 100vw"
+									sizes="(min-width: 768px) 896px, 100vw"
 									src={selectedGroup.photos[photoIndex].url!}
 									unoptimized
 								/>
 							) : (
-								<div className="grid h-full place-items-center bg-linear-to-br from-rose via-[#D7B377] to-[#8FAE9B] text-3xl font-semibold text-white">
+								<div className="grid h-full place-items-center bg-linear-to-br from-rose via-gold to-night-700 px-6 text-center font-serif text-4xl font-light tracking-wide text-white">
 									{selectedGroup.title}
 								</div>
 							)}
@@ -300,38 +361,38 @@ export function PhotoGrid({
 							{selectedGroup.photos.length > 1 && (
 								<>
 									<button
-										className="absolute left-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75"
+										className="absolute top-1/2 left-3 flex size-11 -translate-y-1/2 items-center justify-center border border-white/35 bg-black/40 text-white transition hover:bg-black/70 active:scale-95"
 										onClick={prev}
 										type="button"
 									>
-										<ChevronLeft className="size-5" />
+										<ChevronLeft className="size-6" />
 									</button>
 									<button
-										className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75"
+										className="absolute top-1/2 right-3 flex size-11 -translate-y-1/2 items-center justify-center border border-white/35 bg-black/40 text-white transition hover:bg-black/70 active:scale-95"
 										onClick={next}
 										type="button"
 									>
-										<ChevronRight className="size-5" />
+										<ChevronRight className="size-6" />
 									</button>
 								</>
 							)}
 						</div>
 
 						{/* Info footer */}
-						<div className="shrink-0 border-t px-4 py-3">
+						<div className="shrink-0 border-t px-5 py-4 sm:px-7">
 							{selectedGroup.photos[photoIndex].description ? (
-								<p className="mb-2 text-sm text-muted-foreground">
+								<p className="mb-2 font-serif text-base font-light tracking-wide text-foreground/90">
 									{selectedGroup.photos[photoIndex].description}
 								</p>
 							) : null}
-							<div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+							<div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-micro tracking-[0.25em] text-muted-foreground uppercase">
 								{selectedGroup.photos[photoIndex].location ? (
 									<span className="inline-flex items-center gap-1">
-										<MapPin className="size-3" />
+										<MapPin className="size-3 text-rose" />
 										{selectedGroup.photos[photoIndex].location}
 									</span>
 								) : null}
-								<span className="text-muted-foreground/60">
+								<span className="tracking-wider normal-case">
 									记录于 {formatDisplayDateTime(selectedGroup.photos[photoIndex].createdAt)}
 								</span>
 							</div>
