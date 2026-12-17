@@ -1,7 +1,8 @@
-import { desc, eq } from "drizzle-orm";
+import { asc, count, desc, eq, inArray } from "drizzle-orm";
 
 import {
 	anniversaries,
+	letterComments,
 	letters,
 	photos,
 	settings,
@@ -37,6 +38,36 @@ export type MemoryLetter = {
 	writtenAt: Date | null;
 	createdAt: Date;
 	createdBy: string | null;
+};
+
+/**
+ * A letter as seen by the client: server-side the date fields are `Date`s,
+ * but after a trip through the JSON API they arrive as ISO strings.
+ */
+export type PublicLetter = Omit<MemoryLetter, "writtenAt" | "createdAt"> & {
+	writtenAt: Date | string | null;
+	createdAt: Date | string;
+};
+
+export type LetterComment = {
+	id: string;
+	letterId: string;
+	author: string;
+	content: string;
+	createdAt: Date | string;
+};
+
+export type LetterWithComments = {
+	letter: PublicLetter;
+	comments: LetterComment[];
+};
+
+export type LettersPage = {
+	items: LetterWithComments[];
+	page: number;
+	pageSize: number;
+	total: number;
+	totalPages: number;
 };
 
 export type MemoryTimelineEvent = {
@@ -320,6 +351,130 @@ export async function getPublicLetters(limit?: number) {
 			return rows.map(({ letter, createdByName }) => toLetter(letter, createdByName));
 		},
 	});
+}
+
+/**
+ * One page of public letters, each with its comments attached.
+ *
+ * This is the single data source for the letters page: the letters come from
+ * one paginated query, their comments from one batched `inArray` query, and
+ * the total from one count query — no per-letter requests.
+ */
+export async function getPublicLettersPage(
+	page = 1,
+	pageSize = 6
+): Promise<LettersPage> {
+	const safePage = Math.max(1, Math.floor(page) || 1);
+	const safePageSize = Math.min(50, Math.max(1, Math.floor(pageSize) || 6));
+
+	const fallbackPage = (): LettersPage => {
+		const total = fallbackLetters.length;
+		const totalPages = Math.max(1, Math.ceil(total / safePageSize));
+		const start = (safePage - 1) * safePageSize;
+		return {
+			items: fallbackLetters
+				.slice(start, start + safePageSize)
+				.map((letter) => ({ letter, comments: [] })),
+			page: safePage,
+			pageSize: safePageSize,
+			total,
+			totalPages,
+		};
+	};
+
+	try {
+		const db = getDb();
+
+		const [totalRow] = await db
+			.select({ value: count() })
+			.from(letters)
+			.where(eq(letters.visibility, "public"));
+		const total = totalRow?.value ?? 0;
+
+		// Mirror getPublicLetters: an empty database still shows the fallback.
+		if (total === 0) {
+			return fallbackPage();
+		}
+
+		const rows = await db
+			.select({
+				letter: letters,
+				createdByName: user.name,
+			})
+			.from(letters)
+			.leftJoin(user, eq(letters.createdByUserId, user.id))
+			.where(eq(letters.visibility, "public"))
+			.orderBy(desc(letters.createdAt))
+			.limit(safePageSize)
+			.offset((safePage - 1) * safePageSize);
+
+		const pageLetters = rows.map(({ letter, createdByName }) =>
+			toLetter(letter, createdByName)
+		);
+
+		const commentsByLetterId = new Map<string, LetterComment[]>();
+		if (pageLetters.length > 0) {
+			const commentRows = await db
+				.select()
+				.from(letterComments)
+				.where(
+					inArray(
+						letterComments.letterId,
+						pageLetters.map((letter) => letter.id)
+					)
+				)
+				.orderBy(asc(letterComments.createdAt));
+
+			for (const row of commentRows) {
+				const group = commentsByLetterId.get(row.letterId) ?? [];
+				group.push({
+					id: row.id,
+					letterId: row.letterId,
+					author: row.author,
+					content: row.content,
+					createdAt: row.createdAt,
+				});
+				commentsByLetterId.set(row.letterId, group);
+			}
+		}
+
+		return {
+			items: pageLetters.map((letter) => ({
+				letter,
+				comments: commentsByLetterId.get(letter.id) ?? [],
+			})),
+			page: safePage,
+			pageSize: safePageSize,
+			total,
+			totalPages: Math.max(1, Math.ceil(total / safePageSize)),
+		};
+	} catch {
+		return fallbackPage();
+	}
+}
+
+
+/** Batch-load comments for a set of letters in a single query. */
+export async function getLetterCommentsMap(
+	letterIds: string[]
+): Promise<Map<string, LetterComment[]>> {
+	const map = new Map<string, LetterComment[]>();
+	if (letterIds.length === 0) return map;
+	try {
+		const rows = await getDb()
+			.select()
+			.from(letterComments)
+			.where(inArray(letterComments.letterId, letterIds))
+			.orderBy(asc(letterComments.createdAt));
+		for (const row of rows) {
+			const list = map.get(row.letterId) ?? [];
+			list.push(row);
+			map.set(row.letterId, list);
+		}
+	} catch {
+		// Comments are decorative here; the letters still render.
+	}
+	return map;
 }
 
 export async function getAllLetters() {

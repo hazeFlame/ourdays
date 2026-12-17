@@ -1,50 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Send, Loader2, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import type { LetterComment } from "@/lib/content";
 import { formatDisplayDateTime } from "@/lib/date";
 
-type Comment = {
-	id: string;
+/**
+ * Comments arrive with the letter (server-rendered or from the paginated
+ * /api/letters response), so mounting never triggers a request of its own.
+ */
+export function LetterComments({
+	letterId,
+	initialComments = [],
+}: {
 	letterId: string;
-	author: string;
-	content: string;
-	createdAt: string | Date;
-};
-
-export function LetterComments({ letterId }: { letterId: string }) {
-	const [comments, setComments] = useState<Comment[]>([]);
-	const [isLoading, setIsLoading] = useState(false);
+	initialComments?: LetterComment[];
+}) {
+	const [comments, setComments] = useState<LetterComment[]>(initialComments);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [content, setContent] = useState("");
 	const [error, setError] = useState<string | null>(null);
 
 	const { data: session } = authClient.useSession();
 	const user = session?.user;
-
-	// Fetch comments
-	const fetchComments = async () => {
-		setIsLoading(true);
-		setError(null);
-		try {
-			const res = await fetch(`/api/letters/${letterId}/comments`);
-			if (!res.ok) throw new Error("获取留言失败");
-			const data = await res.json() as Comment[];
-			setComments(data);
-		} catch (err: any) {
-			setError(err.message || "获取留言失败，请重试。");
-		} finally {
-			setIsLoading(false);
-		}
-	};
-
-	// Fetch on mount
-	useEffect(() => {
-		fetchComments();
-	}, [letterId]);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -72,11 +53,15 @@ export function LetterComments({ letterId }: { letterId: string }) {
 				throw new Error(errData.error || "提交留言失败");
 			}
 
-			const newComment = await res.json() as Comment;
+			const newComment = await res.json() as LetterComment;
 			setComments((prev) => [...prev, newComment]);
 			setContent("");
-		} catch (err: any) {
-			setError(err.message || "提交留言失败，请重试。");
+		} catch (err: unknown) {
+			setError(
+				err instanceof Error && err.message
+					? err.message
+					: "提交留言失败，请重试。"
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -106,13 +91,6 @@ export function LetterComments({ letterId }: { letterId: string }) {
 							</p>
 						</div>
 					))}
-				</div>
-			)}
-
-			{isLoading && comments.length === 0 && (
-				<div className="flex items-center justify-center py-2 text-muted-foreground/60 text-[11px] gap-1.5">
-					<Loader2 className="size-3 animate-spin" />
-					加载留言中...
 				</div>
 			)}
 

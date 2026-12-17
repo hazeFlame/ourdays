@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, PenLine, ShieldCheck } from "lucide-react";
 
+import { PageHero } from "@/components/effects/page-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth-session";
@@ -11,15 +12,16 @@ export default async function ProfilePage() {
 	const { user } = session;
 
 	return (
-		<div className="memory-section">
-			<div className="memory-shell max-w-3xl space-y-6">
-				<div className="space-y-3">
-					<p className="memory-kicker">Account</p>
-					<h1 className="text-4xl font-semibold tracking-normal">后台账号</h1>
-					<p className="text-muted-foreground">
-						这个账号用于进入后台，维护公开展示内容和私密收藏。
-					</p>
-				</div>
+		<>
+			<PageHero
+				imageAlt="夜樱与路灯"
+				imageId={12154985}
+				kicker="Account"
+				line="这个账号用于进入后台，维护公开展示内容和私密收藏。"
+				title="后台账号"
+			/>
+			<div className="memory-section">
+				<div className="memory-shell max-w-3xl space-y-6">
 
 				<Card>
 					<CardHeader>
@@ -48,6 +50,7 @@ export default async function ProfilePage() {
 						进入后台编辑
 				</Link>
 			</div>
-		</div>
+			</div>
+		</>
 	);
 }

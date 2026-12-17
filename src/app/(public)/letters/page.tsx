@@ -1,34 +1,33 @@
-import Link from "next/link";
-import { Lock } from "lucide-react";
-
-import { LetterCard } from "@/components/letters/letter-card";
-import { buttonVariants } from "@/components/ui/button";
-import { getPublicLetters } from "@/lib/content";
-import { cn } from "@/lib/utils";
+import { PageHero } from "@/components/effects/page-hero";
+import { LettersFeed } from "@/components/letters/letters-feed";
+import { getPublicLettersPage } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
 export default async function LettersPage() {
-	const letters = await getPublicLetters();
+	// First page is rendered on the server (letters + comments in one go);
+	// turning pages afterwards costs a single /api/letters request.
+	const initialPage = await getPublicLettersPage(1, 6);
 
 	return (
-		<div className="memory-section">
-			<div className="memory-shell grid gap-10 lg:grid-cols-[0.75fr_1.25fr] items-start">
-				<div className="space-y-4">
-					<p className="memory-kicker">Letters</p>
-					<h1 className="text-3xl font-light tracking-tight text-foreground sm:text-4xl">
-						留言 / 情书
-					</h1>
-					<p className="text-sm leading-relaxed text-muted-foreground/90 max-w-sm">
-						写给彼此的话，公开的留言都存放在这里，记录点滴思绪。
-					</p>
-				</div>
-				<div className="space-y-5">
-					{letters.map((letter) => (
-						<LetterCard key={letter.id} letter={letter} />
-					))}
+		<>
+			<PageHero
+				effect="both"
+				imageAlt="夜空下升起的天灯"
+				imageId={625789}
+				kicker="Letters"
+				line="写给彼此的话，一封一封存放在这里。路过的人，也可以留下一句祝福。"
+				title="留言 / 情书"
+			>
+				<p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-[11px] tracking-wide text-white backdrop-blur">
+					已收藏 {initialPage.total} 封
+				</p>
+			</PageHero>
+			<div className="memory-section">
+				<div className="memory-shell max-w-3xl">
+					<LettersFeed initialPage={initialPage} />
 				</div>
 			</div>
-		</div>
+		</>
 	);
 }

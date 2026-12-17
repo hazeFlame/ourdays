@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MapPin, MoonStar, Sparkles } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { MoonStar, Sparkles } from "lucide-react";
 
+import { HeartGalaxy, type GalaxyImage } from "@/components/effects/heart-galaxy";
 import { MusicBox } from "@/components/effects/music-box";
 import { Starfield } from "@/components/effects/starfield";
 import { getNextAnniversary, type MemoryAnniversary, type MemoryPhoto } from "@/lib/content";
@@ -20,14 +21,37 @@ const POEMS = [
 	{ line: "此情无计可消除，才下眉头，却上心头。", from: "李清照《一剪梅》" },
 ];
 
-const POLAROID_SPOTS = [
-	{ left: "2%", top: "6%", rotate: -7, width: 208, duration: 7 },
-	{ left: "21%", top: "38%", rotate: 5, width: 232, duration: 8.5 },
-	{ left: "42%", top: "2%", rotate: -3, width: 196, duration: 6.5 },
-	{ left: "59%", top: "34%", rotate: 7, width: 226, duration: 9 },
-	{ left: "78%", top: "4%", rotate: -6, width: 204, duration: 7.6 },
-	{ left: "86%", top: "48%", rotate: 4, width: 176, duration: 8.2 },
+// Public, free-to-use scenes from Pexels (https://www.pexels.com/license/).
+const pexels = (id: number, width = 1600) =>
+	`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
+
+const PUBLIC_SCENES: GalaxyImage[] = [
+	{ url: pexels(20681360, 800), title: "极光" },
+	{ url: pexels(2607992, 800), title: "夜樱" },
+	{ url: pexels(625789, 800), title: "天灯" },
+	{ url: pexels(30972912, 800), title: "雪夜小木屋" },
 ];
+
+const SEASON_POSTCARDS = [
+	{ season: "春", caption: "樱花落下的速度，是想你的速度", image: pexels(2607992, 900) },
+	{ season: "夏", caption: "海边日落时，牵手走完这一生", image: pexels(5785090, 900) },
+	{ season: "秋", caption: "放一盏天灯，愿望里全是你", image: pexels(625789, 900) },
+	{ season: "冬", caption: "雪夜小木屋，窗里有我们的灯", image: pexels(30972912, 900) },
+];
+
+/** Their photos live on a CDN without CORS headers; route them through
+ *  the same-origin /media proxy so WebGL can use them as textures. */
+function toTextureUrl(url: string) {
+	try {
+		const parsed = new URL(url);
+		if (parsed.hostname.endsWith("ourdays.love") && !parsed.pathname.startsWith("/media/")) {
+			return `/media${parsed.pathname}`;
+		}
+	} catch {
+		// Relative URLs are already same-origin.
+	}
+	return url;
+}
 
 function moonPhase(now = new Date()) {
 	const synodic = 29.53058867;
@@ -38,53 +62,6 @@ function moonPhase(now = new Date()) {
 	const names = ["新月", "娥眉月", "上弦月", "盈凸月", "满月", "亏凸月", "下弦月", "残月"];
 	const name = names[Math.floor(((fraction + 1 / 16) % 1) * 8)];
 	return { fraction, illumination, name };
-}
-
-function Polaroid({ photo, index }: { photo: MemoryPhoto; index: number }) {
-	const spot = POLAROID_SPOTS[index % POLAROID_SPOTS.length];
-	const reduceMotion = useReducedMotion();
-	const url = photo.thumbnailUrl ?? photo.url;
-	return (
-		<motion.figure
-			animate={reduceMotion ? undefined : { y: [0, -12, 0] }}
-			className="group absolute cursor-pointer rounded-sm bg-[#fffdf8] p-2.5 pb-3 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.75)] transition-shadow hover:z-30 hover:shadow-[0_30px_70px_-16px_rgba(232,165,178,0.55)]"
-			initial={{ opacity: 0, y: 40, rotate: spot.rotate * 2 }}
-			style={{ left: spot.left, top: spot.top, width: spot.width, rotate: spot.rotate }}
-			transition={{
-				y: { duration: spot.duration, repeat: Infinity, ease: "easeInOut", delay: index * 0.7 },
-				opacity: { duration: 0.9, delay: index * 0.14 },
-			}}
-			viewport={{ once: true, margin: "-80px" }}
-			whileHover={{ scale: 1.07, rotate: 0 }}
-			whileInView={{ opacity: 1 }}
-		>
-			<div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-rose-200 via-amber-100 to-indigo-300">
-				{url ? (
-					<Image
-						alt={photo.title}
-						className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-						fill
-						sizes="240px"
-						src={url}
-						unoptimized
-					/>
-				) : (
-					<div className="grid h-full place-items-center px-4 text-center text-sm font-medium text-indigo-950/70">
-						{photo.title}
-					</div>
-				)}
-			</div>
-			<figcaption className="flex items-center justify-between gap-2 px-1 pt-2.5 text-[11px] text-stone-600">
-				<span className="truncate font-medium">{photo.title}</span>
-				{photo.location ? (
-					<span className="inline-flex shrink-0 items-center gap-0.5 text-stone-400">
-						<MapPin className="size-3" />
-						{photo.location}
-					</span>
-				) : null}
-			</figcaption>
-		</motion.figure>
-	);
 }
 
 function Countdown({ anniversaries }: { anniversaries: MemoryAnniversary[] }) {
@@ -220,7 +197,15 @@ export function Starlight({
 		return day % POEMS.length;
 	});
 	const moon = useMemo(() => moonPhase(), []);
-	const visiblePhotos = photos.slice(0, 6);
+	const galaxyImages: GalaxyImage[] = [
+		...photos
+			.slice(0, 5)
+			.flatMap((photo) => {
+				const url = photo.thumbnailUrl ?? photo.url;
+				return url ? [{ url: toTextureUrl(url), title: photo.title }] : [];
+			}),
+		...PUBLIC_SCENES,
+	].slice(0, 8);
 
 	useEffect(() => {
 		const timer = window.setInterval(
@@ -232,6 +217,13 @@ export function Starlight({
 
 	return (
 		<section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#0b1026_0%,#1b1e45_38%,#3a2a55_68%,#6b3a5b_88%,#8a4a5e_100%)] text-white">
+			{/* Real Milky Way over snowy peaks (Pexels, free to use) */}
+			<div
+				aria-hidden="true"
+				className="absolute inset-0 bg-cover bg-center opacity-55"
+				style={{ backgroundImage: `url(${pexels(14082637, 1920)})` }}
+			/>
+			<div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,16,38,0.55)_0%,rgba(27,30,69,0.35)_40%,rgba(58,42,85,0.55)_72%,rgba(107,58,91,0.8)_100%)]" />
 			<div className="hero-aurora absolute inset-0 opacity-70" />
 			<Starfield className="absolute inset-0 h-full w-full" />
 			<NightHills />
@@ -254,32 +246,9 @@ export function Starlight({
 					</p>
 				</div>
 
-				{/* Floating polaroids among the stars */}
-				<div className="relative mx-auto mt-6 hidden h-[560px] max-w-5xl md:block">
-					{visiblePhotos.map((photo, index) => (
-						<Polaroid index={index} key={photo.id} photo={photo} />
-					))}
-				</div>
-				<div className="-mx-6 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 md:hidden">
-					{visiblePhotos.map((photo, index) => {
-						const url = photo.thumbnailUrl ?? photo.url;
-						return (
-							<figure
-								className="w-52 shrink-0 snap-center rounded-sm bg-[#fffdf8] p-2.5 pb-3 shadow-2xl"
-								key={photo.id}
-								style={{ rotate: `${index % 2 === 0 ? -3 : 3}deg` }}
-							>
-								<div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-rose-200 via-amber-100 to-indigo-300">
-									{url ? (
-										<Image alt={photo.title} className="h-full w-full object-cover" fill sizes="208px" src={url} unoptimized />
-									) : null}
-								</div>
-								<figcaption className="truncate px-1 pt-2.5 text-[11px] font-medium text-stone-600">
-									{photo.title}
-								</figcaption>
-							</figure>
-						);
-					})}
+				{/* 3D heart galaxy: our photos orbit a beating heart */}
+				<div className="relative mx-auto mt-2 max-w-5xl">
+					<HeartGalaxy images={galaxyImages} />
 				</div>
 
 				<div className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3">
@@ -351,6 +320,45 @@ export function Starlight({
 					<div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-md">
 						<Countdown anniversaries={anniversaries} />
 					</div>
+				</div>
+
+				{/* Four seasons postcards (public photos from Pexels) */}
+				<div className="mx-auto mt-12 max-w-5xl">
+					<p className="text-center text-[11px] uppercase tracking-[0.34em] text-rose-200/80">
+						四季明信片 · 每一季都想和你过
+					</p>
+					<div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+						{SEASON_POSTCARDS.map((card, index) => (
+							<motion.figure
+								className="group relative overflow-hidden rounded-2xl border border-white/15 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)]"
+								initial={{ opacity: 0, y: 36, rotate: index % 2 === 0 ? -2 : 2 }}
+								key={card.season}
+								transition={{ duration: 0.8, delay: index * 0.12 }}
+								viewport={{ once: true, margin: "-60px" }}
+								whileHover={{ rotate: 0, y: -6 }}
+								whileInView={{ opacity: 1, y: 0 }}
+							>
+								<div className="relative aspect-[3/4] overflow-hidden">
+									<Image
+										alt={`${card.season}季明信片`}
+										className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+										fill
+										sizes="(min-width: 1024px) 260px, 45vw"
+										src={card.image}
+										unoptimized
+									/>
+									<div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+									<figcaption className="absolute inset-x-0 bottom-0 p-4">
+										<span className="grid size-9 place-items-center rounded-full border border-white/40 bg-white/15 text-sm backdrop-blur">
+											{card.season}
+										</span>
+										<p className="mt-2.5 text-[13px] leading-relaxed text-white/90">{card.caption}</p>
+									</figcaption>
+								</div>
+							</motion.figure>
+						))}
+					</div>
+					<p className="mt-4 text-right text-[10px] text-white/35">氛围照片来自 Pexels</p>
 				</div>
 			</div>
 		</section>
