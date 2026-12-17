@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Heart, PenLine } from "lucide-react";
 
+import { AnimatedNumber } from "@/components/effects/animated-number";
+import { Reveal } from "@/components/effects/reveal";
 import { HomeHero } from "@/components/home/hero";
 import { NextAnniversary } from "@/components/home/next-anniversary";
 import { LetterCard } from "@/components/letters/letter-card";
@@ -35,22 +37,26 @@ export default async function Home() {
 
 			<section className="memory-section">
 				<div className="memory-shell grid gap-6 md:grid-cols-3">
-					<div className="rounded-md border border-border/60 bg-card p-6 shadow-none flex flex-col justify-between">
-						<Heart className="size-5 text-primary stroke-[1.5]" />
-						<div className="mt-6">
-							<p className="text-4xl font-light tracking-tight text-primary">{loveDays}</p>
-							<p className="mt-1.5 text-xs font-medium text-muted-foreground/80 tracking-wider">已经一起走过的日子</p>
+					<Reveal>
+						<div className="flex h-full flex-col justify-between rounded-md border border-border/60 bg-card p-6 shadow-none transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_18px_36px_-18px_rgba(217,108,130,0.35)]">
+							<Heart className="animate-heartbeat size-5 stroke-[1.5] text-[#d96c82]" fill="currentColor" />
+							<div className="mt-6">
+								<p className="text-4xl font-light tracking-tight text-primary">
+									<AnimatedNumber value={loveDays} />
+								</p>
+								<p className="mt-1.5 text-xs font-medium tracking-wider text-muted-foreground/80">已经一起走过的日子</p>
+							</div>
 						</div>
-					</div>
-					<div className="md:col-span-2">
+					</Reveal>
+					<Reveal className="md:col-span-2" delay={0.12}>
 						<NextAnniversary anniversaries={anniversaries} />
-					</div>
+					</Reveal>
 				</div>
 			</section>
 
 			<section className="memory-section bg-card/30 dark:bg-card/5">
 				<div className="memory-shell space-y-10">
-					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 						<div className="space-y-1">
 							<p className="memory-kicker">Photos</p>
 							<h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">
@@ -64,14 +70,14 @@ export default async function Home() {
 							全部照片
 							<ArrowRight className="size-4" />
 						</Link>
-					</div>
+					</Reveal>
 					<PhotoGrid maxGroups={3} photos={photos} />
 				</div>
 			</section>
 
 			<section className="memory-section">
-				<div className="memory-shell grid gap-10 lg:grid-cols-[0.95fr_1.05fr] items-center">
-					<div className="space-y-6">
+				<div className="memory-shell grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
+					<Reveal className="space-y-6">
 						<div className="space-y-1">
 							<p className="memory-kicker">Storyline</p>
 							<h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">我们的故事线</h2>
@@ -83,14 +89,14 @@ export default async function Home() {
 							<CalendarDays className="size-4" />
 							看完整时间线
 						</Link>
-					</div>
+					</Reveal>
 					<TimelineList events={timeline} photos={photos} />
 				</div>
 			</section>
 
 			<section className="memory-section bg-secondary/20 dark:bg-card/2">
-				<div className="memory-shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr] items-center">
-					<div className="space-y-6">
+				<div className="memory-shell grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+					<Reveal className="space-y-6">
 						<div className="space-y-1">
 							<p className="memory-kicker">Letters</p>
 							<h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">留给彼此的话</h2>
@@ -105,10 +111,12 @@ export default async function Home() {
 							<PenLine className="size-4" />
 							打开情书
 						</Link>
-					</div>
+					</Reveal>
 					<div className="space-y-4">
-						{letters.map((letter) => (
-							<LetterCard key={letter.id} letter={letter} />
+						{letters.map((letter, index) => (
+							<Reveal delay={index * 0.12} key={letter.id}>
+								<LetterCard letter={letter} />
+							</Reveal>
 						))}
 					</div>
 				</div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { MapPin, UserCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import type { MemoryTimelineEvent, MemoryPhoto } from "@/lib/content";
@@ -13,14 +14,22 @@ export function TimelineList({
 	events: MemoryTimelineEvent[];
 	photos?: MemoryPhoto[];
 }) {
+	const reduceMotion = useReducedMotion();
 	const [previewState, setPreviewState] = useState<{ photos: MemoryPhoto[]; index: number } | null>(null);
 
 	return (
 		<>
 			<div className="relative flex flex-row overflow-x-auto gap-4 pb-4 sm:flex-col sm:space-y-6 sm:overflow-x-visible sm:pb-0 scroll-smooth">
-				<div className="absolute left-4 top-2 hidden h-[calc(100%-1rem)] w-px bg-border sm:block" />
+				<div className="absolute left-4 top-2 hidden h-[calc(100%-1rem)] w-px bg-gradient-to-b from-primary/60 via-border to-transparent sm:block" />
 				{events.map((event, index) => (
-					<article className="relative w-[340px] max-w-[85vw] shrink-0 pl-0 sm:w-auto sm:shrink sm:pl-12" key={event.id}>
+					<motion.article
+						className="relative w-[340px] max-w-[85vw] shrink-0 pl-0 sm:w-auto sm:shrink sm:pl-12"
+						initial={reduceMotion ? false : { opacity: 0, x: 32 }}
+						key={event.id}
+						transition={{ duration: 0.7, delay: Math.min(index, 4) * 0.1, ease: [0.22, 1, 0.36, 1] }}
+						viewport={{ once: true, margin: "-60px" }}
+						whileInView={{ opacity: 1, x: 0 }}
+					>
 						{/* 移动端顶部显示的 地点、时间和记录人 */}
 						<div className="flex flex-col items-center text-center text-xs text-muted-foreground mb-1.5 sm:hidden">
 							{event.location && (
@@ -56,10 +65,11 @@ export function TimelineList({
 
 						{/* 桌面端直立时间轴圆点：仅在桌端显示 */}
 						<div className="absolute left-0 top-1.5 hidden size-8 place-items-center rounded-full border border-border bg-background sm:grid">
-							<div className="size-2 rounded-full bg-primary/80" />
+							<span className="absolute size-3 animate-ping rounded-full bg-primary/25 [animation-duration:2.8s]" />
+							<div className="relative size-2 rounded-full bg-primary/80" />
 						</div>
 
-						<div className="rounded-md border border-border/60 bg-card p-6">
+						<div className="rounded-md border border-border/60 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_18px_36px_-18px_rgba(217,108,130,0.35)]">
 							{/* 桌面端卡片内部的 地点和时间 展示栏：仅在桌端显示 */}
 							<div className="hidden sm:flex flex-wrap items-center gap-2.5 text-[10px] tracking-wider font-semibold text-muted-foreground uppercase mb-3">
 								{event.location ? (
@@ -130,7 +140,7 @@ export function TimelineList({
 								</p>
 							) : null}
 						</div>
-					</article>
+					</motion.article>
 				))}
 			</div>
 
