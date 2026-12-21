@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 
 import { useHearts } from "@/components/effects/use-hearts";
 import { useBirthdayMode } from "@/lib/birthday";
+import { useChristmasMode } from "@/lib/christmas";
 import { cn } from "@/lib/utils";
 
 /**
@@ -147,7 +148,7 @@ function ThreeBurst({
 					const r = Math.random();
 					const color = outline
 						? (r < 0.45 + goldBias ? gold : white)
-						: r < 0.5 ? rose : r < 0.8 ? pink : gold;
+						: r < 0.5 - goldBias * 0.6 ? rose : r < 0.8 - goldBias * 0.6 ? pink : gold;
 					colors[i*3] = color.r; colors[i*3+1] = color.g; colors[i*3+2] = color.b;
 				}
 				const geometry = new THREE.BufferGeometry();
@@ -164,12 +165,12 @@ function ThreeBurst({
 			};
 
 			const base = mobile ? 0.55 : 1;
-			const goldBias = multiplier > 1 ? 0.3 : 0;
+			const goldBias = multiplier >= 2 ? 0.3 : multiplier > 1 ? 0.42 : 0;
 			buildLayer(Math.round(650 * base), 0.16, softDot, [0, 0.5], heartScale, goldBias);
 			buildLayer(Math.round(420 * base), 0.3, softDot, [0, 0.5], heartScale, goldBias);
 			buildLayer(Math.round(160 * base), 0.55, softDot, [0, 0.5], heartScale, goldBias, true);
 			buildLayer(Math.round(46 * base), 0.42, heartSprite, [0, 0.5], heartScale * 1.06, goldBias);
-			if (multiplier > 1) {
+			if (multiplier >= 2) {
 				// Birthday: a second, smaller golden heart beside the first.
 				buildLayer(Math.round(380 * base), 0.24, softDot, [heartScale * 0.95, heartScale * 0.62], heartScale * 0.42, 0.55);
 				buildLayer(Math.round(30 * base), 0.36, heartSprite, [-heartScale * 0.9, heartScale * 0.55], heartScale * 0.5, 0.4);
@@ -301,6 +302,7 @@ function CssBurst({ onDone }: { onDone: () => void }) {
 export function FloatingHeart() {
 	const { stats, sendHeart, rateLimited } = useHearts();
 	const birthday = useBirthdayMode();
+	const christmas = useChristmasMode();
 	const [bursts, setBursts] = useState<Burst[]>([]);
 	const idRef = useRef(0);
 
@@ -335,7 +337,7 @@ export function FloatingHeart() {
 			...current.slice(-2),
 			{
 				id,
-				multiplier: birthday ? 2 : 1,
+				multiplier: birthday ? 2 : christmas ? 1.5 : 1,
 				origin: { x: rect.left + 30, y: rect.top + rect.height / 2 },
 			},
 		]);

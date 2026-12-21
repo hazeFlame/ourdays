@@ -5,6 +5,7 @@ import { AnimatedNumber } from "@/components/effects/animated-number";
 import { Reveal } from "@/components/effects/reveal";
 import { HeartWall } from "@/components/home/heart-wall";
 import { BirthdayMode } from "@/components/home/birthday-mode";
+import { ChristmasMode } from "@/components/home/christmas-mode";
 import { HomeHero } from "@/components/home/hero";
 import { Starlight } from "@/components/home/starlight";
 import { NextAnniversary } from "@/components/home/next-anniversary";
@@ -39,6 +40,7 @@ export default async function Home() {
 		<div>
 			<HomeHero loveDays={loveDays} settings={settings} />
 			<BirthdayMode />
+			<ChristmasMode />
 
 			{/* ── 报纸数据条：粗线起头、细线分栏，无卡片 ── */}
 			<section className="memory-shell py-14 sm:py-16">

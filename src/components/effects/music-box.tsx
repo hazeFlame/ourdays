@@ -1,6 +1,7 @@
 "use client";
 
 import { isBirthdayMode } from "@/lib/birthday";
+import { isChristmasMode } from "@/lib/christmas";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Music, Pause } from "lucide-react";
 
@@ -13,6 +14,8 @@ import { Music, Pause } from "lucide-react";
 
 // C major pentatonic across two octaves, as MIDI notes.
 const BIRTHDAY_MELODY = [67, 67, 69, 67, 72, 71, 0, 67, 67, 69, 67, 74, 72, 0, 67, 67, 79, 76, 72, 71, 69, 0, 77, 77, 76, 72, 74, 72, 0, 0];
+// Jingle Bells (public domain), as MIDI notes.
+const CHRISTMAS_MELODY = [76, 76, 76, 0, 76, 76, 76, 0, 76, 79, 72, 74, 76, 0, 0, 0, 77, 77, 77, 77, 77, 76, 76, 76, 76, 74, 74, 76, 74, 0, 79, 0];
 const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91];
 // Soft chord roots that drift underneath (C – Am – F – G).
 const CHORDS = [
@@ -91,10 +94,12 @@ export function MusicBox() {
 		};
 
 		const birthday = isBirthdayMode();
+		const christmas = isChristmasMode();
 		const tick = () => {
 			const step = stepRef.current++;
-			if (birthday) {
-				const note = BIRTHDAY_MELODY[step % BIRTHDAY_MELODY.length];
+			if (birthday || christmas) {
+				const melody = birthday ? BIRTHDAY_MELODY : CHRISTMAS_MELODY;
+				const note = melody[step % melody.length];
 				if (note) pluck(note + 12, 0.16, 2.2);
 				if (step % 8 === 0) {
 					const chord = CHORDS[Math.floor(step / 8) % CHORDS.length];
