@@ -12,6 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SiteSettings } from "@/lib/content";
 import { useBirthdayMode } from "@/lib/birthday";
+import { useChristmasMode } from "@/lib/christmas";
 import { authClient } from "@/lib/auth-client";
 
 /** 无自定义头图时的氛围图（Pexels 免费授权） */
@@ -30,7 +31,8 @@ export function HomeHero({
 	const SeasonIcon = { spring: Flower2, summer: Sun, autumn: Leaf, winter: Snowflake }[season];
 	const seasonEn = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" }[season];
 	const birthday = useBirthdayMode();
-	const seasonGreeting = birthday ? "生日快乐，今天整片星空都是你的" : {
+	const christmas = useChristmasMode();
+	const seasonGreeting = birthday ? "生日快乐，今天整片星空都是你的" : christmas ? "圣诞快乐，今晚的雪是为你下的" : {
 		spring: "春天快乐，花开的时候想起你",
 		summer: "夏天快乐，萤火虫替我陪你",
 		autumn: "秋天快乐，落叶都是信",
@@ -48,7 +50,7 @@ export function HomeHero({
 			{/* ── 刊头 Masthead ─────────────────────────────── */}
 			<div className="memory-shell pt-8 sm:pt-10">
 				<div className="flex items-center justify-between gap-4 border-t-4 border-ink pt-3 text-micro font-medium tracking-[0.35em] uppercase dark:border-paper">
-					<span>Vol. {loveDays} — {birthday ? "Birthday Issue" : `${seasonEn} Issue`}</span>
+					<span>Vol. {loveDays} — {birthday ? "Birthday Issue" : christmas ? "Christmas Issue" : `${seasonEn} Issue`}</span>
 					<span className="hidden md:inline">A magazine for two</span>
 					<span className="font-mono tracking-[0.2em]">No. {loveDays}</span>
 				</div>
@@ -61,7 +63,7 @@ export function HomeHero({
 							Our Days
 						</p>
 						<p className="mt-2 text-micro tracking-[0.4em] text-muted-foreground uppercase">
-							{birthday ? "生日特刊" : "把普通日子过成封面"}
+							{birthday ? "生日特刊" : christmas ? "圣诞特刊" : "把普通日子过成封面"}
 						</p>
 					</div>
 				</motion.div>

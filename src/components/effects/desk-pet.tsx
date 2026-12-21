@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { Heart, PawPrint, X } from "lucide-react";
 
 import { PUPPIES_IMAGE } from "@/components/effects/puppies-image";
+import { isChristmasMode } from "@/lib/christmas";
 import { cn } from "@/lib/utils";
 
 /**
@@ -470,6 +471,29 @@ export function DeskPet() {
 					// Little heart between them when they cuddle / meet eyes.
 					if (meetHeart > 0.05) {
 						drawHeart(447, 215 - meetHeart * 26, 30 + meetHeart * 10, meetHeart);
+					}
+					// Christmas: a little Santa hat on the right puppy.
+					if (isChristmasMode()) {
+						ctx.save();
+						ctx.translate((662 + rHeadDx) * s, (84 + rHeadDy) * s);
+						ctx.rotate(swayR + 0.16);
+						ctx.scale(s, s);
+						ctx.fillStyle = "#c0392b";
+						ctx.beginPath();
+						ctx.moveTo(-78, 0);
+						ctx.quadraticCurveTo(-30, -86, 58, -78);
+						ctx.quadraticCurveTo(112, -72, 104, -18);
+						ctx.quadraticCurveTo(40, -34, 78, 0);
+						ctx.closePath();
+						ctx.fill();
+						ctx.fillStyle = "#fffaf2";
+						ctx.beginPath();
+						ctx.ellipse(0, 2, 84, 19, 0, 0, Math.PI * 2);
+						ctx.fill();
+						ctx.beginPath();
+						ctx.arc(106, -14, 21, 0, Math.PI * 2);
+						ctx.fill();
+						ctx.restore();
 					}
 				}
 				if (!reduceMotion) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { isBirthdayMode } from "@/lib/birthday";
+import { isChristmasMode } from "@/lib/christmas";
 
 type Petal = {
 	x: number;
@@ -155,6 +156,7 @@ export function FallingPetals({ className }: { className?: string }) {
 
 		const season = currentSeason();
 		const birthday = isBirthdayMode();
+		const christmas = isChristmasMode();
 		const snowSprites = season === "winter" ? makeSnowflakeSprites(false) : [];
 		const snowSpritesSoft = season === "winter" ? makeSnowflakeSprites(true) : [];
 		let width = 0;
@@ -216,7 +218,23 @@ export function FallingPetals({ className }: { className?: string }) {
 			ctx.save();
 			ctx.translate(petal.x + swayX, petal.y);
 			ctx.rotate(petal.rotation);
-			if (birthday && petal.sprite % 3 === 0 && petal.depth >= 0.32) {
+			if (christmas && petal.sprite % 3 === 0 && petal.depth >= 0.32) {
+				// Christmas: golden starlight mixed into the snow.
+				const r = petal.size * 0.62;
+				const twinkle = 0.7 + 0.3 * Math.sin(time * 0.006 + petal.phase);
+				ctx.fillStyle = `rgba(233, 192, 122, ${petal.alpha * twinkle})`;
+				ctx.beginPath();
+				for (let i = 0; i < 8; i += 1) {
+					const angle = (i * Math.PI) / 4 - Math.PI / 2;
+					const radius = i % 2 === 0 ? r : r * 0.32;
+					const x = Math.cos(angle) * radius;
+					const y = Math.sin(angle) * radius;
+					if (i === 0) ctx.moveTo(x, y);
+					else ctx.lineTo(x, y);
+				}
+				ctx.closePath();
+				ctx.fill();
+			} else if (birthday && petal.sprite % 3 === 0 && petal.depth >= 0.32) {
 				// Birthday: rose-gold hearts mixed into the snow.
 				const r = petal.size * 0.55;
 				ctx.fillStyle = petal.sprite % 2 === 0
